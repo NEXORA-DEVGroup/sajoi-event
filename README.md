@@ -2,6 +2,7 @@
 
 Site e-commerce événementiel (Pâtisserie, Décoration, Surprise) avec espace administrateur.
 Stack : Python, Django, PostgreSQL, templates Django, Tailwind, HTMX.
+
 ## Démarrage (à faire une fois dans VS Code)
 1. Créer l'environnement : `python -m venv .venv` puis l'activer
 2. Installer : `pip install -r dependances/developpement.txt`
