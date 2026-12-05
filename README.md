@@ -1,0 +1,24 @@
+# SAJOI Event – Boutique en ligne
+
+Site e-commerce événementiel (Pâtisserie, Décoration, Surprise) avec espace administrateur.
+Stack : Python, Django, PostgreSQL, templates Django, Tailwind, HTMX.
+## Démarrage (à faire une fois dans VS Code)
+1. Créer l'environnement : `python -m venv .venv` puis l'activer
+2. Installer : `pip install -r dependances/developpement.txt`
+3. Copier `.env.example` en `.env` et remplir les valeurs
+4. Créer le projet Django dans ce dossier : `django-admin startproject configuration .` (écraser les fichiers vides de `configuration/` si demandé, puis les scinder en `parametres/base.py`, `developpement.py`, `production.py`)
+5. Créer la base PostgreSQL, puis `python manage.py migrate`
+6. `python manage.py createsuperuser` puis `python manage.py runserver`
+7. Front : `npm install` puis installer Tailwind
+
+## Organisation
+- `configuration/` : réglages (dev et prod séparés) et routes principales
+- `applications/` : une application par domaine (voir `documentation/MODELE_DE_DONNEES.md`)
+- `gabarits/` : pages, une par maquette (`documentation/DESIGN.md`)
+- `statique/` et `medias/` : fichiers statiques et téléversements
+- `traductions/` : traductions français et anglais
+- `documentation/` : phases, modèle de données et feuille de route
+
+## Phases
+- Phase 1 (lancement) : noyau, comptes, tarifs, catalogue, personnalisation, commandes, paiements, notifications, tableau_de_bord
+- Phase 2 (croissance) : abonnements, services, multi-pays complet, CIPS (après validation juridique)

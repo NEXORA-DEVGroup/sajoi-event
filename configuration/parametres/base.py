@@ -1,0 +1,107 @@
+# Réglages communs (apps installées, langues fr/en, médias, devises)
+from pathlib import Path
+
+import environ
+
+# Racine du projet : le dossier qui contient manage.py
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+env = environ.Env()
+environ.Env.read_env(BASE_DIR / ".env")
+
+SECRET_KEY = env("SECRET_KEY")
+DEBUG = env.bool("DEBUG", default=False)
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
+
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django_htmx",
+    # Phase 1
+    "applications.noyau",
+    "applications.comptes",
+    "applications.tarifs",
+    "applications.catalogue",
+    "applications.personnalisation",
+    "applications.commandes",
+    "applications.paiements",
+    "applications.notifications",
+    "applications.tableau_de_bord",
+    # Phase 2 (à activer plus tard)
+    # "applications.abonnements",
+    # "applications.services",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django_htmx.middleware.HtmxMiddleware",
+]
+
+ROOT_URLCONF = "configuration.urls"
+WSGI_APPLICATION = "configuration.wsgi.application"
+ASGI_APPLICATION = "configuration.asgi.application"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "gabarits"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+# SQLite par défaut pour démarrer sans rien installer.
+# Pour PostgreSQL, mettre DATABASE_URL dans .env, par exemple :
+# postgres://utilisateur:motdepasse@localhost:5432/sajoi
+DATABASES = {
+    "default": env.db_url_config(env("DATABASE_URL", default="") or "sqlite:///db.sqlite3")
+}
+AUTH_USER_MODEL = "comptes.User"
+LOGIN_URL = "/comptes/connexion/"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+LANGUAGE_CODE = "fr"
+LANGUAGES = [("fr", "Français"), ("en", "English")]
+TIME_ZONE = "Africa/Ouagadougou"
+USE_I18N = True
+USE_TZ = True
+LOCALE_PATHS = [BASE_DIR / "traductions"]
+
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "statique"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "medias"
+
+# Devise par défaut (XOF = FCFA). Les prix par pays viendront de l'application tarifs.
+DEFAULT_CURRENCY = env("DEFAULT_CURRENCY", default="XOF")
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

@@ -1,0 +1,1 @@
+# paiements : fournisseurs/base.py
