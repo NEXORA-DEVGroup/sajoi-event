@@ -1,0 +1,8 @@
+#!/bin/sh
+
+branch=$(git symbolic-ref --quiet --short HEAD) || {
+    printf '%s\n' "Auto-push skipped: HEAD is detached; push this commit manually." >&2
+    exit 1
+}
+
+git push origin "$branch"

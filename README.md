@@ -12,6 +12,11 @@ Stack : Python, Django, PostgreSQL, templates Django, Tailwind, HTMX.
 6. `python manage.py createsuperuser` puis `python manage.py runserver`
 7. Front : `npm install` puis installer Tailwind
 
+## Synchronisation avec GitHub
+Après chaque commit, le hook Git pousse automatiquement la branche courante vers `origin`.
+Pour activer ce comportement dans ce clone : `git config core.hooksPath .githooks`.
+Seuls les changements inclus dans le commit sont envoyés. Les fichiers non commités restent locaux.
+
 ## Organisation
 - `configuration/` : réglages (dev et prod séparés) et routes principales
 - `applications/` : une application par domaine (voir `documentation/MODELE_DE_DONNEES.md`)
