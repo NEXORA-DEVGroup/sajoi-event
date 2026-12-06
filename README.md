@@ -34,9 +34,17 @@ Seuls les changements inclus dans le commit sont envoyés. Les fichiers non comm
 Le fichier `render.yaml` configure une démo Django sur Render avec PostgreSQL.
 Pour la publier, ouvrez le [tableau de bord Render](https://dashboard.render.com/blueprints),
 choisissez **New Blueprint Instance**, connectez ce dépôt GitHub puis cliquez sur
-**Apply**. Render créera les services et générera la clé secrète Django. Une fois
-le premier déploiement terminé, l'URL publique apparaît dans le tableau de bord
-du service web. Les nouveaux commits sur `main` sont ensuite déployés automatiquement.
+**Apply**. Render créera les services, générera la clé secrète Django et chargera
+les données de départ (pays, catégories, produits d'exemple, moyens de paiement et
+goûts de gâteau). Une fois le premier déploiement terminé, l'URL publique apparaît
+dans le tableau de bord du service web. Les nouveaux commits sur `main` sont ensuite
+déployés automatiquement.
+
+Pour un service web créé manuellement, la commande de build doit aussi exécuter
+les migrations et les commandes de données initiales définies dans `render.yaml`.
+Le catalogue initial ne contient que Muffins et Biscuits, sans tarifs ni photos :
+complétez ces informations dans l'administration Django avant une présentation
+commerciale.
 
 Cette configuration utilise les offres gratuites pour une démonstration seulement :
 le service web s'endort après 15 minutes sans visite et peut prendre environ une

@@ -5,7 +5,7 @@ services:
     plan: free
     region: frankfurt
     branch: main
-    buildCommand: pip install -r dependances/production.txt && python manage.py collectstatic --no-input && python manage.py migrate --noinput
+    buildCommand: pip install -r dependances/production.txt && python manage.py collectstatic --no-input && python manage.py migrate --noinput && python manage.py charger_donnees_initiales && python manage.py charger_categories && python manage.py charger_moyens_paiement && python manage.py charger_gouts_gateaux
     startCommand: gunicorn configuration.wsgi:application
     healthCheckPath: /
     envVars:
