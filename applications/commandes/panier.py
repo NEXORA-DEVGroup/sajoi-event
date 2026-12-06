@@ -22,14 +22,18 @@ class Panier:
         self.session[CLE] = self.lignes
         self.session.modified = True
 
-    def ajouter_produit(self, produit_id, quantite=1):
+    def ajouter_produit(self, produit_id, quantite=1, details=None):
+        """Un produit sans personnalisation s'ajoute à la ligne existante. Un produit personnalisé
+        (nom à inscrire, modèle) forme toujours sa propre ligne."""
         quantite = max(1, min(int(quantite), MAX_QUANTITE))
-        for ligne in self.lignes:
-            if ligne["type"] == "produit" and ligne["produit_id"] == produit_id:
-                ligne["quantite"] = min(ligne["quantite"] + quantite, MAX_QUANTITE)
-                break
-        else:
-            self.lignes.append({"type": "produit", "produit_id": produit_id, "quantite": quantite})
+        details = {cle: valeur for cle, valeur in (details or {}).items() if valeur}
+        if not details:
+            for ligne in self.lignes:
+                if ligne["type"] == "produit" and ligne["produit_id"] == produit_id and not ligne.get("details"):
+                    ligne["quantite"] = min(ligne["quantite"] + quantite, MAX_QUANTITE)
+                    self._sauver()
+                    return
+        self.lignes.append({"type": "produit", "produit_id": produit_id, "quantite": quantite, "details": details})
         self._sauver()
 
     def ajouter_gateau(self, nb_parts, nb_etages, options_ids, details=None):
@@ -64,7 +68,7 @@ class Panier:
                     entree = {
                         "type": "produit", "produit": produit, "libelle": produit.nom,
                         "quantite": ligne["quantite"], "prix_unitaire": tarif.montant,
-                        "montant": tarif.montant * ligne["quantite"],
+                        "montant": tarif.montant * ligne["quantite"], "details": ligne.get("details", {}),
                     }
                 else:
                     options = list(OptionGateau.objects.filter(pk__in=ligne["options_ids"]))
@@ -93,7 +97,8 @@ class Panier:
         lignes = []
         for d in lignes_detaillees:
             if d["type"] == "produit":
-                lignes.append({"type": "produit", "produit": d["produit"], "quantite": d["quantite"]})
+                lignes.append({"type": "produit", "produit": d["produit"], "quantite": d["quantite"],
+                               "details": d.get("details", {})})
             else:
                 lignes.append({"type": "gateau", "nb_parts": d["nb_parts"], "nb_etages": d["nb_etages"],
                                "options": d["options"], "details": d["details"]})

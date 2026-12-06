@@ -1,5 +1,6 @@
-# Enregistrement des modèles de commandes dans l'admin Django
 from django.contrib import admin
+from django.core.files.storage import default_storage
+from django.utils.html import format_html
 
 from .models import Commande, HistoriqueStatut, LigneCommande
 
@@ -8,7 +9,14 @@ class LigneCommandeInline(admin.TabularInline):
     model = LigneCommande
     extra = 0
     can_delete = False
-    readonly_fields = ("libelle", "quantite", "prix_unitaire", "montant", "details")
+    readonly_fields = ("libelle", "quantite", "prix_unitaire", "montant", "details", "modele")
+
+    @admin.display(description="Modèle joint")
+    def modele(self, obj):
+        chemin = (obj.details or {}).get("modele")
+        if not chemin:
+            return "-"
+        return format_html('<a href="{}" target="_blank">Ouvrir le modèle</a>', default_storage.url(chemin))
 
     def has_add_permission(self, request, obj=None):
         return False

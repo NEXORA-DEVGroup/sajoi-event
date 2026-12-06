@@ -1,4 +1,3 @@
-<!-- Panier -->
 {% extends "base.html" %}
 {% load contexte_site %}
 {% block titre %}Panier | {{ ctx.site.nom_site }}{% endblock %}
@@ -13,6 +12,9 @@
   <tr>
     <td>{{ l.libelle }}
       {% if l.type == "gateau" %}<br><span class="secondaire">{{ l.nb_parts }} parts, {{ l.nb_etages }} étage{{ l.nb_etages|pluralize }}{% for o in l.options %}, {{ o.nom }}{% endfor %}</span>{% endif %}
+      {% if l.details.nom_a_inscrire %}<br><span class="secondaire">Nom : {{ l.details.nom_a_inscrire }}</span>{% endif %}
+      {% if l.details.nom_sur_gateau %}<br><span class="secondaire">Écrit sur le gâteau : {{ l.details.nom_sur_gateau }}</span>{% endif %}
+      {% if l.details.modele %}<br><span class="secondaire">Modèle joint</span>{% endif %}
       {% if l.erreur %}<br><span class="erreur">{{ l.erreur }}</span>{% endif %}</td>
     <td>{{ l.quantite }}</td>
     <td>{% if l.prix_unitaire is not None %}{{ l.prix_unitaire|floatformat:"0g" }} {{ ctx.devise|symbole }}{% endif %}</td>

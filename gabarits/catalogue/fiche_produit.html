@@ -13,6 +13,19 @@
     <p class="secondaire">Prix pour une livraison en {{ ctx.pays.nom }}.</p>{% else %}<p class="secondaire">Prix à confirmer pour la livraison en {{ ctx.pays.nom }}.</p>{% endif %}
     <p>{{ produit.description|linebreaksbr }}</p>
     {% if not produit.disponible %}<p><strong>Indisponible pour le moment.</strong></p>
+    {% elif form %}
+    <form method="post" enctype="multipart/form-data" style="margin-top:16px">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<p class="erreur">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+      {% for champ in form %}
+      <div class="champ">
+        <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+        {{ champ }}
+        {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <button class="bouton" type="submit">Ajouter au panier</button>
+    </form>
     {% elif tarif %}
     <form method="post" action="{% url 'commandes:ajouter' produit.pk %}" class="ligne-form">
       {% csrf_token %}
