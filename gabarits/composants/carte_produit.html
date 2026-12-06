@@ -1,1 +1,12 @@
 <!-- Carte produit réutilisable -->
+{% load contexte_site %}
+<article class="carte">
+  <div class="photo">
+    {% with image=produit.images.first %}{% if image %}<img src="{{ image.image.url }}" alt="{{ image.legende|default:produit.nom }}">{% else %}Photo à venir{% endif %}{% endwith %}
+  </div>
+  <div class="corps">
+    <h3 style="font-size:16px"><a href="{% url 'catalogue:produit' produit.slug %}" style="text-decoration:none">{{ produit.nom }}</a></h3>
+    {% if tarif %}<p class="prix">{{ tarif.montant|floatformat:"0g" }} {{ tarif.zone.devise|symbole }}</p>{% else %}<p class="secondaire">Prix à confirmer</p>{% endif %}
+    <a class="bouton" href="{% url 'catalogue:produit' produit.slug %}" style="margin-top:auto">Voir</a>
+  </div>
+</article>

@@ -1,1 +1,15 @@
-<!-- Liste de produits d'une catégorie (Surprise) -->
+{% extends "base.html" %}
+{% block titre %}{{ categorie.nom }} | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">{{ categorie.nom }}</h1>
+{% if categorie.description %}<p class="secondaire">{{ categorie.description }}</p>{% endif %}
+{% if categorie.slug == "decoration" %}<p><a class="bouton" href="{% url 'personnalisation:decoration' %}">Demander une décoration</a></p>{% endif %}
+{% if categorie.slug == "patisserie" %}<p><a class="bouton" href="{% url 'personnalisation:gateau' %}">Composer un gâteau sur mesure</a></p>{% endif %}
+{% if cartes %}
+<section class="grille" style="margin-top:16px">
+  {% for produit, tarif in cartes %}{% include "composants/carte_produit.html" %}{% endfor %}
+</section>
+{% else %}
+<p class="secondaire">Aucun produit pour le moment.</p>
+{% endif %}
+{% endblock %}

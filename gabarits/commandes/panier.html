@@ -1,1 +1,34 @@
 <!-- Panier -->
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Panier | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Votre panier</h1>
+{% if lignes %}
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Montant</th><th></th></tr></thead>
+  <tbody>
+  {% for l in lignes %}
+  <tr>
+    <td>{{ l.libelle }}
+      {% if l.type == "gateau" %}<br><span class="secondaire">{{ l.nb_parts }} parts, {{ l.nb_etages }} étage{{ l.nb_etages|pluralize }}{% for o in l.options %}, {{ o.nom }}{% endfor %}</span>{% endif %}
+      {% if l.erreur %}<br><span class="erreur">{{ l.erreur }}</span>{% endif %}</td>
+    <td>{{ l.quantite }}</td>
+    <td>{% if l.prix_unitaire is not None %}{{ l.prix_unitaire|floatformat:"0g" }} {{ ctx.devise|symbole }}{% endif %}</td>
+    <td>{% if not l.erreur %}{{ l.montant|floatformat:"0g" }} {{ ctx.devise|symbole }}{% endif %}</td>
+    <td><form method="post" action="{% url 'commandes:retirer' l.index %}">{% csrf_token %}<button class="bouton" type="submit" style="background:#fff;color:#9B1239;border:1px solid #9B1239">Retirer</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="total">Sous-total : {{ total|floatformat:"0g" }} {{ ctx.devise|symbole }}</p>
+<p class="secondaire">Les frais de livraison éventuels sont ajoutés à l'étape suivante. Prix pour une livraison en {{ ctx.pays.nom }}.</p>
+{% if bloque %}<p class="erreur">Retirez les articles indisponibles pour continuer.</p>
+{% else %}<a class="bouton" href="{% url 'commandes:valider' %}">Passer la commande</a>{% endif %}
+{% else %}
+<p class="secondaire">Votre panier est vide.</p>
+<a class="bouton" href="{% url 'noyau:accueil' %}">Retour à l'accueil</a>
+{% endif %}
+{% endblock %}

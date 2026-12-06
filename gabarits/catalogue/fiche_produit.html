@@ -1,1 +1,26 @@
-<!-- Fiche produit -->
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}{{ produit.nom }} | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<p class="secondaire" style="margin-top:20px"><a href="{% url 'catalogue:categorie' produit.categorie.slug %}">{{ produit.categorie.nom }}</a></p>
+<div class="fiche">
+  <div class="galerie">
+    {% for image in produit.images.all %}<img src="{{ image.image.url }}" alt="{{ image.legende|default:produit.nom }}" style="margin-bottom:12px">{% empty %}<div class="carte"><div class="photo" style="height:300px">Photo à venir</div></div>{% endfor %}
+  </div>
+  <div class="infos">
+    <h1>{{ produit.nom }}</h1>
+    {% if tarif %}<p class="prix" style="font-size:26px">{{ tarif.montant|floatformat:"0g" }} {{ tarif.zone.devise|symbole }}</p>
+    <p class="secondaire">Prix pour une livraison en {{ ctx.pays.nom }}.</p>{% else %}<p class="secondaire">Prix à confirmer pour la livraison en {{ ctx.pays.nom }}.</p>{% endif %}
+    <p>{{ produit.description|linebreaksbr }}</p>
+    {% if not produit.disponible %}<p><strong>Indisponible pour le moment.</strong></p>
+    {% elif tarif %}
+    <form method="post" action="{% url 'commandes:ajouter' produit.pk %}" class="ligne-form">
+      {% csrf_token %}
+      <label for="quantite">Quantité</label>
+      <input id="quantite" type="number" name="quantite" value="1" min="1" max="99">
+      <button class="bouton" type="submit">Ajouter au panier</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

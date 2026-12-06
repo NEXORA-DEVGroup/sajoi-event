@@ -1,1 +1,46 @@
-<!-- Gabarit de base : en-tête, navigation des catégories, pied de page, sélecteur de pays -->
+{% load static contexte_site %}{% contexte_site as ctx %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}{{ ctx.site.nom_site }}{% endblock %}</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Sora:wght@600;700&amp;display=swap">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <div class="bandeau">
+    <div class="conteneur">
+      <span>Prix pour une livraison en : {{ ctx.pays.nom }} ({{ ctx.devise|symbole }})</span>
+      <form method="post" action="{% url 'noyau:choisir_pays' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label for="pays" style="position:absolute;left:-9999px">Pays de livraison</label>
+        <select id="pays" name="pays" onchange="this.form.submit()">
+          {% for p in ctx.pays_actifs %}<option value="{{ p.code_iso }}"{% if p == ctx.pays %} selected{% endif %}>{{ p.nom }}</option>{% endfor %}
+        </select>
+        <noscript><button class="bouton" type="submit">Changer</button></noscript>
+      </form>
+    </div>
+  </div>
+  <header class="entete">
+    <div class="conteneur">
+      <a href="{% url 'noyau:accueil' %}"><img src="{% static 'images/logo.jpg' %}" alt="{{ ctx.site.nom_site }}"></a>
+      <nav class="menu" aria-label="Catégories">
+        {% for c in ctx.categories %}<a href="{% url 'catalogue:categorie' c.slug %}">{{ c.nom }}</a>{% endfor %}
+        <a href="{% url 'commandes:suivi' %}">Suivre ma commande</a>
+      </nav>
+      <a class="bouton" href="{% url 'commandes:panier' %}" style="margin-left:auto">Panier ({{ ctx.nb_panier }})</a>
+    </div>
+    <div class="lisere"></div>
+  </header>
+  <main class="conteneur">
+    {% block contenu %}{% endblock %}
+  </main>
+  <footer class="pied">
+    <div class="conteneur">
+      <span>{{ ctx.site.nom_site }}{% if ctx.site.slogan %} : {{ ctx.site.slogan }}{% endif %}</span>
+      <span>{{ ctx.site.adresse }}{% if ctx.site.email_contact %}, <a href="mailto:{{ ctx.site.email_contact }}">{{ ctx.site.email_contact }}</a>{% endif %}</span>
+    </div>
+  </footer>
+</body>
+</html>

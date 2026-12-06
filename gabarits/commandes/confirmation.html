@@ -1,1 +1,15 @@
 <!-- Confirmation de commande -->
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Commande reçue | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<section class="heros">
+  <h1>Merci, votre commande est reçue</h1>
+  <p>Numéro de commande : <strong>{{ commande.numero }}</strong>. Gardez-le pour suivre votre commande.</p>
+</section>
+<p class="total">Total : {{ commande.total|floatformat:"0g" }} {{ commande.devise|symbole }}</p>
+<p>Mode de paiement : {{ commande.get_mode_paiement_display }}</p>
+<p>Livraison : {{ commande.adresse_livraison }}, {{ commande.ville_livraison.nom }}</p>
+{% if commande.email %}<p class="secondaire">Un message de confirmation est envoyé à {{ commande.email }}.</p>{% endif %}
+<a class="bouton" href="{% url 'commandes:suivi' %}">Suivre ma commande</a>
+{% endblock %}

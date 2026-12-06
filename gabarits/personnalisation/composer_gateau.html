@@ -1,1 +1,29 @@
 <!-- Composer un gâteau : parts, étages, parfum, couleur, nom, modèle, total en direct -->
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Composer un gâteau | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Composez votre gâteau</h1>
+<div class="deux-colonnes">
+  <form method="post" enctype="multipart/form-data" id="formulaire-gateau">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="erreur">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+    {% for champ in form %}
+    <div class="champ">
+      <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+      {{ champ }}
+      {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+    <button class="bouton" type="submit">Ajouter au panier</button>
+  </form>
+  <aside class="carte" style="padding:18px">
+    <h2 style="font-size:18px">Votre devis</h2>
+    <p class="secondaire">Prix pour une livraison en {{ ctx.pays.nom }}.</p>
+    <div id="devis" data-url="{% url 'personnalisation:prix' %}" aria-live="polite">
+      <p class="secondaire">Choisissez le nombre de parts et le goût pour voir le prix.</p>
+    </div>
+  </aside>
+</div>
+<script src="{% static 'js/composer_gateau.js' %}" defer></script>
+{% endblock %}

@@ -1,1 +1,34 @@
 <!-- Suivi de commande en 4 étapes -->
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Suivre ma commande | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Suivre ma commande</h1>
+<form method="post" style="max-width:520px">
+  {% csrf_token %}
+  {% for champ in form %}
+  <div class="champ">
+    <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+    {{ champ }}
+    {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <button class="bouton" type="submit">Suivre</button>
+</form>
+{% if introuvable %}<p class="erreur">Aucune commande ne correspond à ces informations.</p>{% endif %}
+{% if commande %}
+<h2 style="margin-top:32px">Commande {{ commande.numero }}</h2>
+{% if commande.statut == "annulee" %}
+<p><strong>Cette commande a été annulée.</strong> Contactez-nous pour toute question.</p>
+{% else %}
+<ol class="etapes">
+  {% for e in etapes %}<li class="{{ e.etat }}"><strong>{{ e.nom }}</strong><span class="secondaire">{{ e.texte }}</span></li>{% endfor %}
+</ol>
+{% endif %}
+<h3>Détails</h3>
+{% for l in commande.lignes.all %}<p>{{ l.libelle }} x {{ l.quantite }} : {{ l.montant|floatformat:"0g" }} {{ commande.devise|symbole }}</p>{% endfor %}
+{% if commande.frais_livraison %}<p>Livraison : {{ commande.frais_livraison|floatformat:"0g" }} {{ commande.devise|symbole }}</p>{% endif %}
+<p class="total">Total : {{ commande.total|floatformat:"0g" }} {{ commande.devise|symbole }}</p>
+<p class="secondaire">Paiement : {{ commande.get_mode_paiement_display }}. Livraison à {{ commande.ville_livraison.nom }}.</p>
+{% endif %}
+{% endblock %}

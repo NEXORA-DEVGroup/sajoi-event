@@ -1,0 +1,9 @@
+{% load contexte_site %}
+{% if devis %}
+  {% for l in devis.lignes %}
+  <p style="display:flex;justify-content:space-between;gap:12px;margin:6px 0"><span>{{ l.libelle }}{% if l.quantite > 1 %} x {{ l.quantite }}{% endif %}</span><span>{{ l.montant|floatformat:"0g" }} {{ devis.devise|symbole }}</span></p>
+  {% endfor %}
+  <p class="total">Total : {{ devis.total|floatformat:"0g" }} {{ devis.devise|symbole }}</p>
+{% else %}
+  <p class="secondaire">{{ erreur }}</p>
+{% endif %}

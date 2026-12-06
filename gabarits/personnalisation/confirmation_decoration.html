@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Demande reçue | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<section class="heros">
+  <h1>Merci, votre demande est reçue</h1>
+  <p>Numéro de demande : <strong>{{ demande.numero }}</strong>. Notre équipe vous répond avec un devis.</p>
+</section>
+<p>{{ demande.get_type_evenement_display }} le {{ demande.date_evenement|date:"d/m/Y" }} à {{ demande.ville.nom }}.</p>
+{% if demande.email %}<p class="secondaire">Un message de confirmation est envoyé à {{ demande.email }}.</p>{% endif %}
+<a class="bouton" href="{% url 'noyau:accueil' %}">Retour à l'accueil</a>
+{% endblock %}

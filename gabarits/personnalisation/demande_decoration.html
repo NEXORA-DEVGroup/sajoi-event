@@ -1,1 +1,19 @@
 <!-- Demande de décoration : mesures, photos, style, date, lieu -->
+{% extends "base.html" %}
+{% block titre %}Demande de décoration | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Décorez votre événement</h1>
+<p class="secondaire">Décrivez votre espace : notre équipe étudie votre demande et vous répond avec un devis. Lieu en {{ ctx.pays.nom }}.</p>
+<form method="post" enctype="multipart/form-data" style="max-width:640px;margin-top:16px">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="erreur">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  {% for champ in form %}
+  <div class="champ">
+    <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+    {{ champ }}
+    {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <button class="bouton" type="submit">Envoyer ma demande de devis</button>
+</form>
+{% endblock %}

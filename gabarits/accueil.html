@@ -1,1 +1,24 @@
 <!-- Accueil : bannière, catégories, produits populaires -->
+{% extends "base.html" %}
+{% block contenu %}
+<section class="heros">
+  <h1>{{ ctx.site.slogan|default:ctx.site.nom_site }}</h1>
+  <p>Gâteaux, décoration et surprises pour vos mariages, anniversaires, baby showers et baptêmes.</p>
+  <a class="bouton clair" href="{% url 'personnalisation:gateau' %}">Composer un gâteau</a>
+  {% with premiere=ctx.categories.first %}{% if premiere %}<a class="bouton clair" href="{% url 'catalogue:categorie' premiere.slug %}">Voir le catalogue</a>{% endif %}{% endwith %}
+</section>
+<section class="categories" aria-label="Nos catégories">
+  {% for c in ctx.categories %}
+  <a class="carte" href="{% url 'catalogue:categorie' c.slug %}" style="text-decoration:none;color:inherit">
+    <h2 style="font-size:20px">{{ c.nom }}</h2>
+    <p class="secondaire">{{ c.description }}</p>
+  </a>
+  {% endfor %}
+</section>
+{% if cartes %}
+<h2>Produits populaires</h2>
+<section class="grille">
+  {% for produit, tarif in cartes %}{% include "composants/carte_produit.html" %}{% endfor %}
+</section>
+{% endif %}
+{% endblock %}
