@@ -1,1 +1,20 @@
 <!-- Connexion -->
+{% extends "base.html" %}
+{% block titre %}Connexion | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Connexion</h1>
+<form method="post" style="max-width:480px">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="erreur">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  {% for champ in form %}
+  <div class="champ">
+    <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+    {{ champ }}
+    {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="bouton" type="submit">Se connecter</button>
+</form>
+<p class="secondaire" style="margin-top:16px">Pas encore de compte ? <a href="{% url 'comptes:inscription' %}">Créer un compte</a></p>
+{% endblock %}

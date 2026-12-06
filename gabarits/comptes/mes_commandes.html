@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Mes commandes | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Mes commandes</h1>
+{% if commandes %}
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>Numéro</th><th>Date</th><th>Statut</th><th>Total</th><th></th></tr></thead>
+  <tbody>
+  {% for c in commandes %}
+  <tr>
+    <td>{{ c.numero }}</td>
+    <td>{{ c.cree_le|date:"d/m/Y" }}</td>
+    <td>{{ c.get_statut_display }}</td>
+    <td>{{ c.total|floatformat:"0g" }} {{ c.devise|symbole }}</td>
+    <td><a class="bouton" href="{% url 'comptes:detail_commande' c.numero %}">Voir</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="secondaire">Vous n'avez pas encore de commande.</p>
+<a class="bouton" href="{% url 'noyau:accueil' %}">Découvrir le catalogue</a>
+{% endif %}
+{% endblock %}

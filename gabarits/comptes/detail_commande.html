@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Commande {{ commande.numero }} | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<p class="secondaire" style="margin-top:20px"><a href="{% url 'comptes:commandes' %}">Mes commandes</a></p>
+<h1>Commande {{ commande.numero }}</h1>
+{% if commande.statut == "annulee" %}
+<p><strong>Cette commande a été annulée.</strong> Contactez-nous pour toute question.</p>
+{% else %}
+<ol class="etapes">
+  {% for e in etapes %}<li class="{{ e.etat }}"><strong>{{ e.nom }}</strong><span class="secondaire">{{ e.texte }}</span></li>{% endfor %}
+</ol>
+{% endif %}
+<h3>Détails</h3>
+{% for l in commande.lignes.all %}<p>{{ l.libelle }} x {{ l.quantite }} : {{ l.montant|floatformat:"0g" }} {{ commande.devise|symbole }}</p>{% endfor %}
+{% if commande.frais_livraison %}<p>Livraison : {{ commande.frais_livraison|floatformat:"0g" }} {{ commande.devise|symbole }}</p>{% endif %}
+<p class="total">Total : {{ commande.total|floatformat:"0g" }} {{ commande.devise|symbole }}</p>
+<p class="secondaire">Paiement : {{ commande.get_mode_paiement_display }}. Livraison à {{ commande.ville_livraison.nom }}.</p>
+{% endblock %}

@@ -1,21 +1,13 @@
 from django.db import transaction
 
 from applications.noyau.models import ParametresSite
-from applications.notifications.canaux import CANAUX
-from applications.notifications.models import JournalMessage
+from applications.notifications.services import envoyer_email_journalise
 
 from .models import DemandeDecoration, PhotoDecoration
 
 
 def _envoyer(destinataire, sujet, corps):
-    """Envoie un email et garde une trace. Une erreur d'envoi ne bloque jamais la demande."""
-    base = dict(commande=None, evenement="demande_decoration", canal="email",
-                destinataire=destinataire, sujet=sujet, corps=corps)
-    try:
-        CANAUX["email"](destinataire, sujet, corps)
-        JournalMessage.objects.create(statut=JournalMessage.Statut.ENVOYE, **base)
-    except Exception as erreur:  # noqa: BLE001
-        JournalMessage.objects.create(statut=JournalMessage.Statut.ECHOUE, erreur=str(erreur), **base)
+    envoyer_email_journalise(destinataire, sujet, corps, evenement="demande_decoration")
 
 
 def prevenir(demande):

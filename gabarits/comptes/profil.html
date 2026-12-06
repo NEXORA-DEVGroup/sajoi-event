@@ -1,1 +1,26 @@
 <!-- Profil client -->
+{% extends "base.html" %}
+{% block titre %}Mon profil | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Mon profil</h1>
+<p><a class="bouton" href="{% url 'comptes:commandes' %}">Mes commandes</a></p>
+<p class="secondaire">Email : {{ user.email }}</p>
+{% if not user.email_verifie %}
+<div class="avis">
+  <p style="margin:0 0 8px"><strong>Votre email n'est pas encore confirmé.</strong> Ouvrez le lien reçu par email.</p>
+  <form method="post" action="{% url 'comptes:renvoyer' %}">{% csrf_token %}<button class="bouton" type="submit">Renvoyer le lien</button></form>
+</div>
+{% else %}<p class="secondaire">Email confirmé.</p>{% endif %}
+{% if enregistre %}<p><strong>Modifications enregistrées.</strong></p>{% endif %}
+<form method="post" style="max-width:480px;margin-top:16px">
+  {% csrf_token %}
+  {% for champ in form %}
+  <div class="champ">
+    <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+    {{ champ }}
+    {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <button class="bouton" type="submit">Enregistrer</button>
+</form>
+{% endblock %}

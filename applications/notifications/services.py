@@ -1,4 +1,3 @@
-# notifications : services.py
 import re
 
 from .canaux import CANAUX
@@ -38,3 +37,14 @@ def notifier_commande(commande, evenement):
             JournalMessage.objects.create(
                 statut=JournalMessage.Statut.ECHOUE, erreur=str(erreur), **base
             )
+
+
+def envoyer_email_journalise(destinataire, sujet, corps, evenement, commande=None):
+    """Envoie un email et garde une trace dans le journal. Une erreur d'envoi ne bloque jamais l'appelant."""
+    base = dict(commande=commande, evenement=evenement, canal="email",
+                destinataire=destinataire, sujet=sujet, corps=corps)
+    try:
+        CANAUX["email"](destinataire, sujet, corps)
+        JournalMessage.objects.create(statut=JournalMessage.Statut.ENVOYE, **base)
+    except Exception as erreur:  # noqa: BLE001
+        JournalMessage.objects.create(statut=JournalMessage.Statut.ECHOUE, erreur=str(erreur), **base)

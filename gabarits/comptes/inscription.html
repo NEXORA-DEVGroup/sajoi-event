@@ -1,1 +1,19 @@
 <!-- Inscription -->
+{% extends "base.html" %}
+{% block titre %}Créer un compte | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Créer un compte</h1>
+<form method="post" style="max-width:480px">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="erreur">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  {% for champ in form %}
+  <div class="champ">
+    <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+    {{ champ }}
+    {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <button class="bouton" type="submit">Créer mon compte</button>
+</form>
+<p class="secondaire" style="margin-top:16px">Déjà un compte ? <a href="{% url 'comptes:connexion' %}">Se connecter</a></p>
+{% endblock %}
