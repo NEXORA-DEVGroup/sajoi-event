@@ -1,7 +1,15 @@
 # Réglages de production (hébergement Canada, sécurité, HTTPS)
+import os
+
 from .base import *  # noqa: F401,F403
 
 DEBUG = False
+
+# Render provides the service hostname at runtime.
+render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if render_hostname:
+    ALLOWED_HOSTS = [*ALLOWED_HOSTS, render_hostname]
+    CSRF_TRUSTED_ORIGINS = [f"https://{render_hostname}"]
 
 # En production, PostgreSQL est obligatoire
 DATABASES = {"default": env.db("DATABASE_URL")}  # noqa: F405

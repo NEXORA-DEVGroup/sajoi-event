@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: sajoi-event-demo
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: pip install -r dependances/production.txt && python manage.py collectstatic --no-input && python manage.py migrate --noinput
+    startCommand: gunicorn configuration.wsgi:application
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_SETTINGS_MODULE
+        value: configuration.parametres.production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sajoi-event-demo-db
+          property: connectionString
+      - key: DEFAULT_CURRENCY
+        value: XOF
+
+databases:
+  - name: sajoi-event-demo-db
+    databaseName: sajoi_event_demo
+    user: sajoi_event_demo
+    plan: free
+    region: frankfurt

@@ -28,3 +28,18 @@ Seuls les changements inclus dans le commit sont envoyés. Les fichiers non comm
 ## Phases
 - Phase 1 (lancement) : noyau, comptes, tarifs, catalogue, personnalisation, commandes, paiements, notifications, tableau_de_bord
 - Phase 2 (croissance) : abonnements, services, multi-pays complet, CIPS (après validation juridique)
+
+## Démo en ligne (Render)
+
+Le fichier `render.yaml` configure une démo Django sur Render avec PostgreSQL.
+Pour la publier, ouvrez le [tableau de bord Render](https://dashboard.render.com/blueprints),
+choisissez **New Blueprint Instance**, connectez ce dépôt GitHub puis cliquez sur
+**Apply**. Render créera les services et générera la clé secrète Django. Une fois
+le premier déploiement terminé, l'URL publique apparaît dans le tableau de bord
+du service web. Les nouveaux commits sur `main` sont ensuite déployés automatiquement.
+
+Cette configuration utilise les offres gratuites pour une démonstration seulement :
+le service web s'endort après 15 minutes sans visite et peut prendre environ une
+minute à redémarrer; la base PostgreSQL gratuite expire après 30 jours. Les fichiers
+téléversés ne sont pas conservés après un redémarrage ou un redéploiement. Ne pas y
+saisir de données réelles ni utiliser de vrais paiements.
