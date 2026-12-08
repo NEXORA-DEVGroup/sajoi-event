@@ -1,0 +1,20 @@
+{% extends "tableau_de_bord/base_tableau_de_bord.html" %}
+{% block gestion %}
+<h1>Tableau de bord</h1>
+<div class="cartes-chiffres">
+  {% for nom, n in comptes %}<div class="carte"><span class="secondaire">{{ nom }}</span><span class="chiffre">{{ n }}</span></div>{% endfor %}
+  <div class="carte"><span class="secondaire">Nouvelles demandes de décoration</span><span class="chiffre">{{ nouvelles_demandes }}</span></div>
+</div>
+{% if stock_faible %}
+<div class="avis"><strong>Stock faible :</strong> {% for p in stock_faible %}{{ p.nom }} ({{ p.quantite_en_stock }}){% if not forloop.last %}, {% endif %}{% endfor %}</div>
+{% endif %}
+<h2 style="font-size:18px">Dernières commandes</h2>
+{% if dernieres %}
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>N°</th><th>Client</th><th>Statut</th><th>Total</th><th>Ville</th><th>Actions</th></tr></thead>
+  <tbody>{% for ligne in dernieres %}{% include "tableau_de_bord/_ligne_commande.html" %}{% endfor %}</tbody>
+</table>
+</div>
+{% else %}<p class="secondaire">Aucune commande pour le moment.</p>{% endif %}
+{% endblock %}

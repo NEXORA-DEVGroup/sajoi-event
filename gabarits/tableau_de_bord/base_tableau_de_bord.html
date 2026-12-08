@@ -1,1 +1,22 @@
 <!-- Gabarit de l'espace admin (menu latéral) -->
+{% extends "base.html" %}
+{% block titre %}Gestion | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<div class="gestion">
+  <nav aria-label="Gestion">
+    <a href="{% url 'gestion:accueil' %}">Tableau de bord</a>
+    <a href="{% url 'gestion:commandes' %}">Commandes</a>
+    {% if user.is_superuser or user.role == "proprietaire" %}
+    <a href="/admin/catalogue/produit/">Produits</a>
+    <a href="/admin/personnalisation/optiongateau/">Options des gâteaux</a>
+    <a href="/admin/personnalisation/demandedecoration/">Demandes de décoration</a>
+    <a href="/admin/tarifs/articletarifaire/">Prix</a>
+    <a href="/admin/">Administration complète</a>
+    {% endif %}
+  </nav>
+  <div class="contenu">
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block gestion %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

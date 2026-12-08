@@ -400,3 +400,96 @@ textarea {
     padding: 14px;
     margin: 16px 0
 }
+
+.gestion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 24px 0;
+    align-items: flex-start
+}
+
+.gestion nav {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.gestion nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--bordure);
+    text-decoration: none;
+    color: var(--texte)
+}
+
+.gestion nav a:hover {
+    background: var(--teinte)
+}
+
+.gestion .contenu {
+    flex: 5 1 560px;
+    min-width: 0
+}
+
+.cartes-chiffres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px
+}
+
+.cartes-chiffres .carte {
+    padding: 14px
+}
+
+.cartes-chiffres .chiffre {
+    font: 700 26px 'Sora', sans-serif
+}
+
+.messages {
+    list-style: none;
+    margin: 16px 0;
+    padding: 0
+}
+
+.messages li {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--teinte);
+    border: 1px solid var(--lavande);
+    margin-bottom: 6px
+}
+
+.messages li.error {
+    background: #FDE2E4;
+    border-color: #9B1239;
+    color: #9B1239
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+}
+
+.actions form {
+    margin: 0
+}
+
+.bouton.petit {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 14px
+}
+
+.bouton.danger {
+    background: #fff;
+    color: #9B1239;
+    border: 1px solid #9B1239
+}

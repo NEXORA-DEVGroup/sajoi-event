@@ -1,4 +1,3 @@
-# Vues de commandes
 import re
 
 from django.db import transaction
@@ -54,7 +53,14 @@ def valider(request):
         return redirect("commandes:panier")
 
     moyens = list(moyens_actifs())
-    form = CommandeForm(request.POST or None, pays=pays, moyens=moyens)
+    initial = {}
+    if request.user.is_authenticated:
+        initial = {
+            "nom_client": request.user.get_full_name(),
+            "telephone": request.user.telephone,
+            "email": request.user.email,
+        }
+    form = CommandeForm(request.POST or None, pays=pays, moyens=moyens, initial=initial)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:

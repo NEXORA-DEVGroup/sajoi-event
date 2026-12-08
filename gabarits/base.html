@@ -29,6 +29,7 @@
         {% for c in ctx.categories %}<a href="{% url 'catalogue:categorie' c.slug %}">{{ c.nom }}</a>{% endfor %}
         <a href="{% url 'commandes:suivi' %}">Suivre ma commande</a>
         {% if user.is_authenticated %}
+        {% if user.is_superuser or user.role == "proprietaire" or user.role == "patissier" or user.role == "livreur" %}<a href="{% url 'gestion:accueil' %}">Gestion</a>{% endif %}
         <a href="{% url 'comptes:commandes' %}">Mon compte</a>
         <form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button type="submit">Déconnexion</button></form>
         {% else %}

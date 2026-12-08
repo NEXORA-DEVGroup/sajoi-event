@@ -1,0 +1,21 @@
+{% extends "tableau_de_bord/base_tableau_de_bord.html" %}
+{% block gestion %}
+<h1>Commandes</h1>
+<p class="menu" style="margin-bottom:12px">
+  <a href="{% url 'gestion:commandes' %}">Toutes</a>
+  {% for code, nom in statuts %}<a href="?statut={{ code }}"{% if code == statut %} style="background:var(--teinte);font-weight:700"{% endif %}>{{ nom }}</a>{% endfor %}
+</p>
+{% if lignes %}
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>N°</th><th>Client</th><th>Statut</th><th>Total</th><th>Ville</th><th>Actions</th></tr></thead>
+  <tbody>{% for ligne in lignes %}{% include "tableau_de_bord/_ligne_commande.html" %}{% endfor %}</tbody>
+</table>
+</div>
+<p class="secondaire">
+  {% if page.has_previous %}<a href="?{% if statut %}statut={{ statut }}&amp;{% endif %}page={{ page.previous_page_number }}">Précédent</a>{% endif %}
+  Page {{ page.number }} sur {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?{% if statut %}statut={{ statut }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant</a>{% endif %}
+</p>
+{% else %}<p class="secondaire">Aucune commande.</p>{% endif %}
+{% endblock %}

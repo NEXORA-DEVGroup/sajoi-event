@@ -1,0 +1,26 @@
+{% load contexte_site %}
+<tr>
+  <td>{{ ligne.commande.numero }}</td>
+  <td>{{ ligne.commande.nom_client }}</td>
+  <td>{{ ligne.commande.get_statut_display }}</td>
+  <td>{{ ligne.commande.total|floatformat:"0g" }} {{ ligne.commande.devise|symbole }}</td>
+  <td>{{ ligne.commande.ville_livraison.nom }}</td>
+  <td>
+    <div class="actions">
+      {% if ligne.suivante %}
+      <form method="post" action="{% url 'gestion:statut' ligne.commande.numero %}">{% csrf_token %}
+        <input type="hidden" name="statut" value="{{ ligne.suivante.code }}">
+        <input type="hidden" name="retour" value="{{ request.get_full_path }}">
+        <button class="bouton petit" type="submit">{{ ligne.suivante.libelle }}</button>
+      </form>
+      {% endif %}
+      {% if ligne.annulable %}
+      <form method="post" action="{% url 'gestion:statut' ligne.commande.numero %}">{% csrf_token %}
+        <input type="hidden" name="statut" value="annulee">
+        <input type="hidden" name="retour" value="{{ request.get_full_path }}">
+        <button class="bouton petit danger" type="submit">Annuler</button>
+      </form>
+      {% endif %}
+    </div>
+  </td>
+</tr>
