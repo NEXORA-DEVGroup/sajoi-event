@@ -68,7 +68,7 @@ def valider(request):
                 commande = creer_commande(
                     client=request.user if request.user.is_authenticated else None,
                     nom_client=d["nom_client"], telephone=d["telephone"], email=d["email"],
-                    pays_livraison=pays, ville_livraison=d["ville"],
+                    pays_livraison=pays, ville_livraison=d["ville"], secteur_livraison=d.get("secteur"),
                     adresse_livraison=d["adresse_livraison"], mode_paiement=d["mode_paiement"],
                     lignes=Panier.lignes_pour_commande(lignes),
                     date_evenement=d["date_evenement"], note=d["note"],

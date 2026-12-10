@@ -1,6 +1,5 @@
-<!-- Validation de la commande et choix du paiement -->
 {% extends "base.html" %}
-{% load contexte_site %}
+{% load static contexte_site %}
 {% block titre %}Commande | {{ ctx.site.nom_site }}{% endblock %}
 {% block contenu %}
 <h1 style="margin-top:24px">Valider la commande</h1>
@@ -22,7 +21,8 @@
     <h2 style="font-size:18px">Récapitulatif</h2>
     {% for l in lignes %}<p>{{ l.libelle }} x {{ l.quantite }} : <strong>{{ l.montant|floatformat:"0g" }} {{ ctx.devise|symbole }}</strong></p>{% endfor %}
     <p class="total">Sous-total : {{ total|floatformat:"0g" }} {{ ctx.devise|symbole }}</p>
-    <p class="secondaire">Livraison en {{ ctx.pays.nom }}. Les frais de livraison éventuels sont ajoutés au total final.</p>
+    <p class="secondaire">Livraison en {{ ctx.pays.nom }}. Les frais de livraison dépendent du quartier choisi et sont ajoutés au total final.</p>
   </aside>
 </div>
+<script src="{% static 'js/livraison.js' %}" defer></script>
 {% endblock %}

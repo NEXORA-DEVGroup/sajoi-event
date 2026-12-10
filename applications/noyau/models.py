@@ -1,4 +1,5 @@
-# Contenus du site, pays, villes actives, paramètres généraux. Modèles prévus : SiteSettings, Country, City, Banner, StaticPage
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -60,6 +61,48 @@ class Ville(models.Model):
 
     def __str__(self):
         return f"{self.nom}, {self.pays}"
+
+
+class TarifLivraison(models.Model):
+    """Un palier de frais de livraison d'une ville (par exemple : jusqu'à 5 km, 1 000 F).
+    Le montant est dans la devise du pays de la ville."""
+
+    ville = models.ForeignKey(Ville, on_delete=models.CASCADE, related_name="tarifs_livraison")
+    libelle = models.CharField(max_length=80, help_text="Ex. : Jusqu'à 5 km")
+    frais = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
+    ordre = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "palier de livraison"
+        verbose_name_plural = "paliers de livraison"
+        ordering = ["ville__nom", "ordre", "frais"]
+
+    def __str__(self):
+        return f"{self.ville.nom} : {self.libelle} ({self.frais:.0f})"
+
+
+class SecteurLivraison(models.Model):
+    """Un quartier (ou une commune) où SAJOI livre, rattaché à un palier de frais."""
+
+    ville = models.ForeignKey(Ville, on_delete=models.CASCADE, related_name="secteurs")
+    nom = models.CharField(max_length=80)
+    tarif = models.ForeignKey(TarifLivraison, on_delete=models.PROTECT, related_name="secteurs")
+    actif = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "quartier de livraison"
+        verbose_name_plural = "quartiers de livraison"
+        ordering = ["ville__nom", "nom"]
+        constraints = [
+            models.UniqueConstraint(fields=["ville", "nom"], name="secteur_unique_par_ville")
+        ]
+
+    def clean(self):
+        if self.tarif_id and self.ville_id and self.tarif.ville_id != self.ville_id:
+            raise ValidationError({"tarif": "Ce palier appartient à une autre ville."})
+
+    def __str__(self):
+        return f"{self.nom} ({self.ville.nom})"
 
 
 class ParametresSite(models.Model):

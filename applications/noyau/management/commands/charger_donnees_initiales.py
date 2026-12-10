@@ -4,7 +4,7 @@ from applications.noyau.models import ParametresSite, Pays, Ville, ZoneTarifaire
 
 
 class Command(BaseCommand):
-    help = "Crée les zones de prix, quelques pays, villes et les paramètres du site."
+    help = "Crée les zones de prix, les pays, les villes de départ et les paramètres du site."
 
     def handle(self, *args, **options):
         afrique, _ = ZoneTarifaire.objects.get_or_create(
@@ -19,17 +19,16 @@ class Command(BaseCommand):
             code_iso="BF",
             defaults={"nom": "Burkina Faso", "continent": "afrique", "zone_tarifaire": afrique},
         )
-        Pays.objects.get_or_create(
+        canada, _ = Pays.objects.get_or_create(
             code_iso="CA",
-            defaults={
-                "nom": "Canada",
-                "continent": "amerique_nord",
-                "zone_tarifaire": international,
-            },
+            defaults={"nom": "Canada", "continent": "amerique_nord", "zone_tarifaire": international},
         )
 
+        # Villes de départ choisies par le client
         Ville.objects.get_or_create(pays=burkina, nom="Ouagadougou", defaults={"active": True})
-        Ville.objects.get_or_create(pays=burkina, nom="Bobo-Dioulasso", defaults={"active": False})
+        Ville.objects.get_or_create(pays=burkina, nom="Bobo-Dioulasso", defaults={"active": True})
+        # Désactivée tant que les frais de livraison au kilomètre ne sont pas confirmés
+        Ville.objects.get_or_create(pays=canada, nom="Trois-Rivières", defaults={"active": False})
 
         site = ParametresSite.charger()
         if not site.adresse:

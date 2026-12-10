@@ -29,6 +29,10 @@ class Commande(models.Model):
 
     pays_livraison = models.ForeignKey("noyau.Pays", on_delete=models.PROTECT, related_name="+")
     ville_livraison = models.ForeignKey("noyau.Ville", on_delete=models.PROTECT, related_name="+")
+    secteur_livraison = models.ForeignKey(
+        "noyau.SecteurLivraison", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    secteur_nom = models.CharField(max_length=80, blank=True)  # nom gardé tel quel, même si le quartier change
     adresse_livraison = models.TextField()
 
     # Zone et devise figées à la création : le prix suit le pays de LIVRAISON

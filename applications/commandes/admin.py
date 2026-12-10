@@ -72,7 +72,7 @@ class CommandeAdmin(admin.ModelAdmin):
     inlines = [LigneCommandeInline, HistoriqueStatutInline]
     actions = [passer_en_preparation, passer_en_livraison, passer_livree, annuler]
     readonly_fields = (
-        "numero", "client", "zone_tarifaire", "devise", "statut",
+        "numero", "client", "zone_tarifaire", "devise", "statut", "secteur_livraison", "secteur_nom",
         "frais_livraison", "total", "cree_le", "modifie_le",
     )
 

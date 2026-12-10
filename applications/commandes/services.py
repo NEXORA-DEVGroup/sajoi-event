@@ -1,4 +1,3 @@
-# commandes : services.py
 from decimal import Decimal
 
 from django.db import transaction
@@ -12,7 +11,8 @@ from .models import Commande, HistoriqueStatut, LigneCommande
 
 @transaction.atomic
 def creer_commande(*, client, nom_client, pays_livraison, ville_livraison, adresse_livraison,
-                   mode_paiement, lignes, telephone="", email="", date_evenement=None, note=""):
+                   mode_paiement, lignes, telephone="", email="", date_evenement=None, note="",
+                   secteur_livraison=None):
     """Crée une commande et fige les prix.
 
     `lignes` est une liste de dictionnaires :
@@ -29,6 +29,14 @@ def creer_commande(*, client, nom_client, pays_livraison, ville_livraison, adres
         raise ValueError("Cette ville n'appartient pas au pays choisi.")
     if not ville_livraison.active:
         raise ValueError("SAJOI n'est pas encore implantée dans cette ville.")
+
+    # Si la ville a des quartiers, le client doit en choisir un : le quartier fixe les frais de livraison
+    if ville_livraison.secteurs.filter(actif=True).exists():
+        if (secteur_livraison is None or not secteur_livraison.actif
+                or secteur_livraison.ville_id != ville_livraison.pk):
+            raise ValueError("Choisissez le quartier de livraison.")
+    else:
+        secteur_livraison = None
 
     zone = pays_livraison.zone_tarifaire
     lignes_a_creer = []
@@ -70,14 +78,18 @@ def creer_commande(*, client, nom_client, pays_livraison, ville_livraison, adres
         else:
             raise ValueError(f"Type de ligne inconnu : {ligne['type']}")
 
-    frais_tarif = tarif_en_vigueur("livraison", zone)
-    frais = frais_tarif.montant if frais_tarif else Decimal("0")
+    if secteur_livraison is not None:
+        frais = secteur_livraison.tarif.frais
+    else:
+        frais_tarif = tarif_en_vigueur("livraison", zone)
+        frais = frais_tarif.montant if frais_tarif else Decimal("0")
     total = sum(l["montant"] for l in lignes_a_creer) + frais
 
     commande = Commande.objects.create(
         client=client, nom_client=nom_client, telephone=telephone, email=email,
         pays_livraison=pays_livraison, ville_livraison=ville_livraison,
         adresse_livraison=adresse_livraison, zone_tarifaire=zone, devise=zone.devise,
+        secteur_livraison=secteur_livraison, secteur_nom=secteur_livraison.nom if secteur_livraison else "",
         mode_paiement=mode_paiement, date_evenement=date_evenement,
         frais_livraison=frais, total=total, note=note,
     )

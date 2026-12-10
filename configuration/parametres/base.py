@@ -105,3 +105,25 @@ MEDIA_ROOT = BASE_DIR / "medias"
 DEFAULT_CURRENCY = env("DEFAULT_CURRENCY", default="XOF")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# --- Lecture simple du fichier .env ---
+
+def reglage(nom, defaut=""):
+    """Lit une variable du fichier .env. Une ligne laissée vide compte comme absente."""
+    return env.str(nom, default="") or defaut
+
+
+def liste(nom):
+    """Lit une liste séparée par des virgules, par exemple : exemple.com,www.exemple.com"""
+    return [valeur.strip() for valeur in reglage(nom).split(",") if valeur.strip()]
+
+
+# --- Envoi des emails ---
+EMAIL_HOST = reglage("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(reglage("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = reglage("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = reglage("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = reglage("EMAIL_USE_TLS", "True").lower() in ("1", "true", "oui", "yes")
+DEFAULT_FROM_EMAIL = reglage("DEFAULT_FROM_EMAIL", "SAJOI Event <sajoievent@gmail.com>")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
