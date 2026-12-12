@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titre %}Souscrire | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Souscrire à la formule {{ formule.nom }}</h1>
+<ul style="line-height:1.7;padding-left:20px">{% for a in formule.avantages.all %}<li>{{ a.libelle }}</li>{% endfor %}</ul>
+<form method="post" style="max-width:560px;margin-top:16px">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="erreur">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  {% for champ in form %}
+  {% if not champ.is_hidden %}
+  <div class="champ">
+    <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+    {{ champ }}
+    {% if champ.help_text %}<p class="secondaire" style="margin:4px 0 0">{{ champ.help_text }}</p>{% endif %}
+    {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+  </div>
+  {% else %}{{ champ }}{% endif %}
+  {% endfor %}
+  <button class="bouton" type="submit">Enregistrer mon abonnement</button>
+</form>
+<p class="secondaire" style="max-width:560px">Votre abonnement est activé dès réception du premier paiement. Notre équipe vous indique comment payer.</p>
+{% endblock %}

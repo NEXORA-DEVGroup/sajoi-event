@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Mes abonnements | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Mes abonnements</h1>
+{% if abonnements %}
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>Numéro</th><th>Formule</th><th>Statut</th><th>Échéance</th><th></th></tr></thead>
+  <tbody>
+  {% for a in abonnements %}
+  <tr>
+    <td>{{ a.numero }}</td><td>{{ a.formule.nom }} ({{ a.get_type_display }})</td><td>{{ a.get_statut_display }}</td>
+    <td>{{ a.montant_echeance|floatformat:"0g" }} {{ a.devise|symbole }}</td>
+    <td><a class="bouton" href="{% url 'abonnements:detail' a.numero %}">Voir</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="secondaire">Vous n'avez pas encore d'abonnement.</p>
+<a class="bouton" href="{% url 'abonnements:formules' %}">Voir les formules</a>
+{% endif %}
+{% endblock %}

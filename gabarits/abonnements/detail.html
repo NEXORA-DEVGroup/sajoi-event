@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Abonnement {{ abonnement.numero }} | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<p class="secondaire" style="margin-top:20px"><a href="{% url 'abonnements:mes_abonnements' %}">Mes abonnements</a></p>
+<h1>Abonnement {{ abonnement.numero }}</h1>
+<p><strong>{{ abonnement.formule.nom }}</strong>, {{ abonnement.get_type_display|lower }}, {{ abonnement.get_rythme_display|lower }}. Surprises livrées en {{ abonnement.pays_service.nom }}.</p>
+<div class="avis"><strong>{{ abonnement.get_statut_display }}</strong>
+  {% if abonnement.date_fin %}<br>Valable du {{ abonnement.date_debut|date:"d/m/Y" }} au {{ abonnement.date_fin|date:"d/m/Y" }}.{% endif %}
+  {% if abonnement.statut == "en_attente" %}<br>Pour payer et activer votre abonnement, contactez-nous : {{ ctx.site.telephone_burkina }}{% if ctx.site.telephone_canada %} / {{ ctx.site.telephone_canada }}{% endif %}{% if ctx.site.email_contact %} / {{ ctx.site.email_contact }}{% endif %}.{% endif %}
+  {% if abonnement.statut == "suspendu" %}<br>Un paiement est en retard : réglez-le pour retrouver vos services.{% endif %}
+</div>
+<h2 style="font-size:18px">Échéances</h2>
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>N°</th><th>Date</th><th>Montant</th><th>Statut</th></tr></thead>
+  <tbody>{% for e in echeances %}<tr><td>{{ e.rang }}</td><td>{{ e.date_echeance|date:"d/m/Y" }}</td><td>{{ e.montant|floatformat:"0g" }} {{ abonnement.devise|symbole }}</td><td>{{ e.get_statut_display }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+<h2 style="font-size:18px;margin-top:24px">Vos avantages</h2>
+<ul style="line-height:1.7;padding-left:20px">{% for a in avantages %}<li>{{ a.libelle }}</li>{% endfor %}</ul>
+{% endblock %}

@@ -1,1 +1,26 @@
 <!-- Phase 2 : formules d'abonnement -->
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Abonnements | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<h1 style="margin-top:24px">Choisissez votre formule</h1>
+<p class="secondaire" style="max-width:640px">Un abonnement pour toutes vos célébrations de l'année. Le prix dépend du pays où la surprise est livrée : prix affichés pour {{ ctx.pays.nom }} ({{ ctx.devise|symbole }}).</p>
+<div class="grille" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px">
+  {% for c in cartes %}
+  <section class="carte" style="padding:20px">
+    <h2 style="font-size:20px">{{ c.formule.nom }}</h2>
+    {% if c.annuel %}
+      <p class="prix" style="font-size:24px">{{ c.annuel.montant|floatformat:"0g" }} {{ ctx.devise|symbole }} par an</p>
+      {% if c.mensuel %}<p class="secondaire">ou {{ c.mensuel.montant|floatformat:"0g" }} {{ ctx.devise|symbole }} par mois pendant 12 mois</p>{% endif %}
+      {% if c.partenaire %}<p class="secondaire">Client partenaire : {{ c.partenaire.montant|floatformat:"0g" }} {{ ctx.devise|symbole }} par mois</p>{% endif %}
+    {% else %}
+      <p class="secondaire">Prix à confirmer pour ce pays.</p>
+    {% endif %}
+    <ul style="line-height:1.7;padding-left:20px">{% for a in c.formule.avantages.all %}<li>{{ a.libelle }}</li>{% endfor %}</ul>
+    {% if c.annuel %}<a class="bouton" href="{% url 'abonnements:souscrire' c.formule.code %}" style="margin-top:auto">Choisir {{ c.formule.nom }}</a>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+<h2 style="font-size:18px;margin-top:28px">Événements concernés</h2>
+<p class="secondaire">Anniversaire, anniversaire de mariage, mariage, fête des mères, fête des pères, fête des enfants, baby shower, baptême, surprise familiale ou romantique.</p>
+{% endblock %}

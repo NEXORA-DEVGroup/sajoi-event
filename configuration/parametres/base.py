@@ -32,7 +32,7 @@ INSTALLED_APPS = [
     "applications.notifications",
     "applications.tableau_de_bord",
     # Phase 2 (à activer plus tard)
-    # "applications.abonnements",
+    "applications.abonnements",
     # "applications.services",
 ]
 
