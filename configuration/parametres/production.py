@@ -40,6 +40,11 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
+# --- Photos téléversées servies par Django : seulement sans serveur web devant (démo Render).
+# En production avec nginx, laisser SERVIR_MEDIAS à False : nginx sert /media/.
+# Render définit RENDER=true : la démo sert ses médias même sans la variable.
+SERVIR_MEDIAS = reglage("SERVIR_MEDIAS", reglage("RENDER", "False")).lower() in ("1", "true", "oui", "yes")
+
 # --- Journaux : tout va dans la sortie du service (journalctl) ---
 LOGGING = {
     "version": 1,

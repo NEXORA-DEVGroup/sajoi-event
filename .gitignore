@@ -6,6 +6,8 @@ node_modules/
 db.sqlite3
 medias/*
 !medias/.gitkeep
+# Images du diaporama de l'accueil, chargées par charger_diapositives (démo Render)
+!medias/accueil/
 staticfiles/
 .vscode/*
 !.vscode/settings.json
