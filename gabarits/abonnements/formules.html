@@ -21,6 +21,32 @@
   </section>
   {% endfor %}
 </div>
+{% if partenaire_ouvert %}
+<section class="carte" id="partenaire" style="padding:24px;margin-top:28px;border-color:var(--violet)">
+  <h2 style="font-size:22px">Devenir client partenaire</h2>
+  <p style="max-width:680px;line-height:1.55">Le client partenaire soutient SAJOI Event en payant son abonnement <strong>chaque mois</strong>. En échange, il bénéficie des avantages de sa formule et construit un compte <strong>CIPS</strong> qui peut ouvrir un droit d'accès à l'actionnariat de l'entreprise.</p>
+  <h3 style="font-size:16px;margin-top:16px">Comment ça marche</h3>
+  <ol style="line-height:1.7;padding-left:20px;max-width:680px">
+    <li>Choisissez une formule ci-dessus puis le type « Client partenaire » (le choix est déjà fait si vous passez par les boutons ci-dessous).</li>
+    <li>Chaque cotisation mensuelle ajoute <strong>{{ reglages.cips_taux_cotisation|floatformat:"-2" }} %</strong> de son montant à votre compte CIPS.</li>
+    <li>Vos achats livrés ajoutent <strong>{{ reglages.cips_taux_achats|floatformat:"-2" }} %</strong> de leur montant{% if reglages.cips_achats_hors_livraison %} (hors frais de livraison){% endif %}.</li>
+    <li>Quand votre compte atteint un palier, vous gagnez des parts.</li>
+  </ol>
+  {% if paliers %}
+  <div class="table-defile" style="max-width:420px"><table class="tableau"><thead><tr><th>Palier</th><th>Parts</th></tr></thead><tbody>
+    {% for p in paliers %}<tr><td>{{ p.seuil|floatformat:"0g" }} FCFA</td><td>{{ p.parts }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+  <p class="secondaire" style="margin-top:12px">{% if reglages.cips_remise_a_zero %}Un paiement manqué remet le compte CIPS à zéro. {% endif %}Le programme est réservé aux abonnés livrés en Afrique ; les places de lancement sont limitées pour chaque formule.</p>
+  {% if partenaire_disponible %}
+  <p style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+    {% for c in cartes %}{% if c.partenaire %}<a class="bouton" href="{% url 'abonnements:souscrire' c.formule.code %}?type=partenaire">Devenir partenaire {{ c.formule.nom }} : {{ c.partenaire.montant|floatformat:"0g" }} {{ ctx.devise|symbole }}/mois</a>{% endif %}{% endfor %}
+  </p>
+  {% else %}
+  <p class="secondaire"><strong>Choisissez un pays de livraison en Afrique</strong> (menu en haut de la page) pour voir les tarifs partenaire.</p>
+  {% endif %}
+</section>
+{% endif %}
 <h2 style="font-size:18px;margin-top:28px">Événements concernés</h2>
 <p class="secondaire">Anniversaire, anniversaire de mariage, mariage, fête des mères, fête des pères, fête des enfants, baby shower, baptême, surprise familiale ou romantique.</p>
 {% endblock %}

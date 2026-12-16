@@ -1,0 +1,123 @@
+/* Menu repliable sur mobile, liens du pied de page, pages de texte */
+.burger {
+    display: none;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #BDB2DA;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--texte);
+    font: 700 14px 'DM Sans', sans-serif;
+    cursor: pointer
+}
+
+.panier-lien {
+    margin-left: auto
+}
+
+/* Ordinateur : logo, menu, puis le panier tout à droite */
+@media (min-width: 761px) {
+    .menu {
+        order: 1
+    }
+
+    .panier-lien {
+        order: 2
+    }
+}
+
+.pied-liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    width: 100%
+}
+
+.page-texte {
+    max-width: 780px;
+    margin: 24px auto
+}
+
+.page-texte h1 {
+    font-size: clamp(24px, 5vw, 32px)
+}
+
+.page-texte h2 {
+    font-size: 19px;
+    margin-top: 28px
+}
+
+.a-completer {
+    background: #FFF3C4;
+    padding: 0 4px;
+    border-radius: 4px
+}
+
+.page-erreur {
+    text-align: center;
+    padding: 56px 0
+}
+
+.page-erreur .code {
+    font: 700 64px 'Sora', sans-serif;
+    color: var(--violet);
+    margin: 0
+}
+
+@media (max-width: 760px) {
+    .js .burger {
+        display: inline-flex
+    }
+
+    .js .menu {
+        display: none;
+        order: 5;
+        flex-basis: 100%;
+        flex-direction: column
+    }
+
+    .js .menu.ouvert {
+        display: flex
+    }
+
+    .menu a,
+    .menu form,
+    .menu button {
+        width: 100%
+    }
+
+    .menu a,
+    .menu button {
+        justify-content: flex-start
+    }
+
+    .entete img {
+        height: 56px
+    }
+}
+
+/* Formulaire de contact */
+.page-texte form input[type=text],.page-texte form input[type=email],.page-texte form textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfc6ea;border-radius:8px;font:inherit}
+.succes{background:#e8f7ec;border:1px solid #9bd3a8;border-radius:8px;padding:10px}
+.page-texte .errorlist{color:#b00020;margin:4px 0 0;padding:0;list-style:none}
+
+/* Accueil : diaporama à côté du texte */
+.heros-diapo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px;align-items:center;padding:22px 28px}
+.heros-texte p{max-width:480px}
+.diaporama{position:relative;width:100%;max-width:400px;justify-self:end;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#3A2170}
+.diapos,.diapo{position:absolute;inset:0;margin:0}
+.diapo{opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}
+.diapo.active{opacity:1;visibility:visible}
+.diapo img{width:100%;height:100%;object-fit:cover;display:block}
+.diapo a{display:block;height:100%}
+.diapo figcaption{position:absolute;left:0;right:0;bottom:0;padding:20px 12px 28px;background:linear-gradient(transparent,rgba(30,15,70,.75));color:#fff;font-weight:600;font-size:14px}
+.diapo-commandes{position:absolute;inset:0;pointer-events:none}
+.diapo-commandes button{pointer-events:auto;position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.85);color:#2E1A63;font-size:20px;line-height:1;cursor:pointer}
+.diapo-commandes button:hover,.diapo-commandes button:focus-visible{background:#fff}
+.diapo-precedent{left:10px}.diapo-suivant{right:10px}
+.diapo-points{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+.diapo-points span{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55)}
+.diapo-points span.actif{background:#fff}
+@media (max-width:760px){.heros-diapo{grid-template-columns:1fr;padding:18px}.diaporama{max-width:320px;justify-self:center}}
+@media (prefers-reduced-motion:reduce){.diapo{transition:none}}

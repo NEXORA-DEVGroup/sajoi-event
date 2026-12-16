@@ -6,11 +6,15 @@
   <nav aria-label="Gestion">
     <a href="{% url 'gestion:accueil' %}">Tableau de bord</a>
     <a href="{% url 'gestion:commandes' %}">Commandes</a>
+    {% if user.is_superuser or user.role == "proprietaire" or user.role == "patissier" %}
+    <a href="{% url 'gestion:decorations' %}">Demandes de décoration</a>
+    {% endif %}
     {% if user.is_superuser or user.role == "proprietaire" %}
+    <a href="{% url 'gestion:abonnements' %}">Abonnements</a>
     <a href="/admin/catalogue/produit/">Produits</a>
     <a href="/admin/personnalisation/optiongateau/">Options des gâteaux</a>
-    <a href="/admin/personnalisation/demandedecoration/">Demandes de décoration</a>
     <a href="/admin/tarifs/articletarifaire/">Prix</a>
+    <a href="/admin/noyau/ville/">Villes et quartiers</a>
     <a href="/admin/">Administration complète</a>
     {% endif %}
   </nav>

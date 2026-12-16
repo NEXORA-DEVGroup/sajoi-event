@@ -2,7 +2,7 @@ from datetime import date
 
 from django.core.management.base import BaseCommand
 
-from applications.abonnements.models import Avantage, FormuleAbonnement, ReglagesAbonnements
+from applications.abonnements.models import Avantage, FormuleAbonnement, PalierCips, ReglagesAbonnements
 from applications.noyau.models import ZoneTarifaire
 from applications.tarifs.models import ArticleTarifaire, Tarif
 
@@ -47,6 +47,9 @@ PRIX = {
     ("premium", "international"): (250, 25, None),
 }
 
+# Seuils du CIPS communiqués par le client : (seuil en FCFA, parts)
+PALIERS_CIPS = [(50000, 1), (100000, 2), (200000, 5)]
+
 TYPES = [("an", "annuel", 0), ("mois", "mensuel", 1), ("partenaire-mois", "client partenaire, par mois", 2)]
 
 
@@ -74,6 +77,9 @@ class Command(BaseCommand):
                         Tarif.objects.get_or_create(
                             article=article, zone=zone, date_effet=date(2026, 1, 1), defaults={"montant": montant}
                         )
+        if not PalierCips.objects.exists():
+            for seuil, parts in PALIERS_CIPS:
+                PalierCips.objects.create(seuil=seuil, parts=parts)
         if not zones:
             self.stdout.write(self.style.WARNING("Aucune zone de prix : lancez d'abord charger_donnees_initiales."))
         self.stdout.write(self.style.SUCCESS("Formules d'abonnement prêtes."))

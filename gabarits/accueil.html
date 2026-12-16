@@ -1,11 +1,33 @@
 <!-- Accueil : bannière, catégories, produits populaires -->
 {% extends "base.html" %}
+{% block titre %}{{ ctx.site.nom_site }} | Gâteaux, décoration et surprises{% endblock %}
 {% block contenu %}
-<section class="heros">
-  <h1>{{ ctx.site.slogan|default:ctx.site.nom_site }}</h1>
-  <p>Gâteaux, décoration et surprises pour vos mariages, anniversaires, baby showers et baptêmes.</p>
-  <a class="bouton clair" href="{% url 'personnalisation:gateau' %}">Composer un gâteau</a>
-  {% with premiere=ctx.categories.first %}{% if premiere %}<a class="bouton clair" href="{% url 'catalogue:categorie' premiere.slug %}">Voir le catalogue</a>{% endif %}{% endwith %}
+<section class="heros{% if diapositives %} heros-diapo{% endif %}">
+  <div class="heros-texte">
+    <h1>{{ ctx.site.slogan|default:ctx.site.nom_site }}</h1>
+    <p>Gâteaux, décoration et surprises pour vos mariages, anniversaires, baby showers et baptêmes.</p>
+    <a class="bouton clair" href="{% url 'personnalisation:gateau' %}">Composer un gâteau</a>
+    {% with premiere=ctx.categories.first %}{% if premiere %}<a class="bouton clair" href="{% url 'catalogue:categorie' premiere.slug %}">Voir le catalogue</a>{% endif %}{% endwith %}
+  </div>
+  {% if diapositives %}
+  <div class="diaporama" role="region" aria-roledescription="carrousel" aria-label="Nos réalisations" data-delai="3000">
+    <div class="diapos">
+      {% for d in diapositives %}
+      <figure class="diapo{% if forloop.first %} active{% endif %}" role="group" aria-roledescription="diapositive" aria-label="{{ forloop.counter }} sur {{ diapositives|length }}">
+        {% if d.lien %}<a href="{{ d.lien }}" tabindex="-1">{% endif %}<img src="{{ d.image.url }}" alt="{{ d.legende }}"{% if not forloop.first %} loading="lazy"{% endif %}>{% if d.lien %}</a>{% endif %}
+        {% if d.legende %}<figcaption>{{ d.legende }}</figcaption>{% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+    {% if diapositives|length > 1 %}
+    <div class="diapo-commandes">
+      <button type="button" class="diapo-precedent" aria-label="Image précédente">&#8249;</button>
+      <button type="button" class="diapo-suivant" aria-label="Image suivante">&#8250;</button>
+    </div>
+    <div class="diapo-points" aria-hidden="true">{% for d in diapositives %}<span class="{% if forloop.first %}actif{% endif %}"></span>{% endfor %}</div>
+    {% endif %}
+  </div>
+  {% endif %}
 </section>
 <section class="categories" aria-label="Nos catégories">
   {% for c in ctx.categories %}

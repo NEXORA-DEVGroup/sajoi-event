@@ -2,6 +2,7 @@
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
+from unfold.admin import ModelAdmin, TabularInline
 
 from applications.noyau.models import ZoneTarifaire
 from applications.tarifs.selecteurs import tarif_en_vigueur
@@ -10,19 +11,19 @@ from .models import Categorie, ImageProduit, Produit
 
 
 @admin.register(Categorie)
-class CategorieAdmin(admin.ModelAdmin):
+class CategorieAdmin(ModelAdmin):
     list_display = ("nom", "sur_mesure", "ordre", "active")
     list_editable = ("ordre", "active")
     prepopulated_fields = {"slug": ("nom",)}
 
 
-class ImageProduitInline(admin.TabularInline):
+class ImageProduitInline(TabularInline):
     model = ImageProduit
     extra = 1
 
 
 @admin.register(Produit)
-class ProduitAdmin(admin.ModelAdmin):
+class ProduitAdmin(ModelAdmin):
     list_display = ("nom", "categorie", "actif", "personnalisable", "quantite_en_stock", "prix_actuels")
     list_filter = ("categorie", "actif", "personnalisable")
     search_fields = ("nom",)

@@ -1,12 +1,16 @@
 # Vues de abonnements
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from applications.noyau.contexte import pays_courant
 
+from . import cips
 from .forms import SouscriptionForm
-from .models import Abonnement, FormuleAbonnement, ReglagesAbonnements
-from .services import prix_abonnement, souscrire
+from applications.paiements.recus import eligible_echeance, numero_recu_echeance, recu_echeance_pdf
+
+from .models import Abonnement, FormuleAbonnement, PalierCips, ReglagesAbonnements
+from .services import creer_droits, prix_abonnement, souscrire
 
 
 def formules(request):
@@ -25,7 +29,14 @@ def formules(request):
                 if zone and partenaire_ouvert else None
             ),
         })
-    return render(request, "abonnements/formules.html", {"cartes": cartes})
+    reglages = ReglagesAbonnements.charger()
+    return render(request, "abonnements/formules.html", {
+        "cartes": cartes,
+        "partenaire_ouvert": partenaire_ouvert,
+        "partenaire_disponible": any(c["partenaire"] for c in cartes),
+        "reglages": reglages,
+        "paliers": PalierCips.objects.order_by("seuil"),
+    })
 
 
 @login_required
@@ -34,7 +45,11 @@ def souscrire_vue(request, code):
     reglages = ReglagesAbonnements.charger()
     form = SouscriptionForm(
         request.POST or None, programme_partenaire_actif=reglages.programme_partenaire_actif,
-        initial={"pays_service": pays_courant(request)},
+        initial={
+            "pays_service": pays_courant(request),
+            # Le bloc « Devenir client partenaire » renvoie ici avec ?type=partenaire.
+            "type_abonne": Abonnement.Type.PARTENAIRE if request.GET.get("type") == "partenaire" else Abonnement.Type.SIMPLE,
+        },
     )
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -60,8 +75,25 @@ def mes_abonnements(request):
 @login_required
 def detail(request, numero):
     abonnement = get_object_or_404(Abonnement, numero=numero, client=request.user)
-    return render(request, "abonnements/detail.html", {
-        "abonnement": abonnement,
-        "echeances": abonnement.echeances.all(),
-        "avantages": abonnement.formule.avantages.all(),
-    })
+    if abonnement.statut == Abonnement.Statut.ACTIF:
+        creer_droits(abonnement)
+    droits = {d.avantage_id: d for d in abonnement.droits.all()}
+    avantages = [(a, droits.get(a.pk)) for a in abonnement.formule.avantages.all()]
+    contexte = {"abonnement": abonnement, "echeances": [(e, eligible_echeance(e)) for e in abonnement.echeances.all()], "avantages": avantages, "cips": None}
+    if abonnement.type == Abonnement.Type.PARTENAIRE and ReglagesAbonnements.charger().programme_partenaire_actif:
+        contexte["cips"] = {
+            "points": cips.points(abonnement), "parts": cips.parts_acquises(abonnement),
+            "prochain": cips.prochain_palier(abonnement), "paliers": cips.liste_paliers(abonnement),
+        }
+    return render(request, "abonnements/detail.html", contexte)
+
+@login_required
+def recu_echeance(request, numero, rang):
+    """Reçu PDF d'une échéance payée en ligne, réservé au client de l'abonnement."""
+    abonnement = get_object_or_404(Abonnement, numero=numero, client=request.user)
+    echeance = get_object_or_404(abonnement.echeances, rang=rang)
+    if not eligible_echeance(echeance):
+        return HttpResponse("Reçu introuvable.", status=404, content_type="text/plain; charset=utf-8")
+    reponse = HttpResponse(recu_echeance_pdf(echeance), content_type="application/pdf")
+    reponse["Content-Disposition"] = f'attachment; filename="{numero_recu_echeance(echeance)}.pdf"'
+    return reponse

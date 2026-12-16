@@ -155,6 +155,14 @@ sudo -E -u sajoi .venv/bin/python manage.py collectstatic --noinput
 sudo systemctl restart sajoi
 ```
 
+## 10 bis. Les tâches quotidiennes
+Deux commandes doivent tourner **chaque jour** (`sudo crontab -e`). Sans elles, les abonnements en retard ne passent pas en retard, les rappels ne partent pas et la remise à zéro du CIPS n'est jamais appliquée (tant que le programme partenaire est fermé, elle ne fait rien).
+```
+10 6 * * * cd /srv/sajoi && DJANGO_SETTINGS_MODULE=configuration.parametres.production sudo -E -u sajoi .venv/bin/python manage.py marquer_retards
+20 6 * * * cd /srv/sajoi && DJANGO_SETTINGS_MODULE=configuration.parametres.production sudo -E -u sajoi .venv/bin/python manage.py envoyer_rappels
+```
+Vérifiez à la main une première fois que chaque commande se termine sans erreur.
+
 ## Avant d'ouvrir au public
 - [ ] Le certificat HTTPS fonctionne et `http://` redirige vers `https://`.
 - [ ] Un email de test arrive bien : `sudo -E -u sajoi .venv/bin/python manage.py shell -c "from django.core.mail import send_mail; send_mail('Test', 'Bonjour', None, ['votre@email.com'])"`
@@ -166,3 +174,5 @@ sudo systemctl restart sajoi
 - [ ] Une commande de test complète a été passée, suivie jusqu'à « livrée », puis supprimée ou annulée.
 - [ ] Les comptes de l'équipe (propriétaire, pâtissier, livreur) sont créés avec des mots de passe solides, et le compte super-utilisateur n'est utilisé que par vous.
 - [ ] Une sauvegarde a été faite et restaurée avec succès au moins une fois.
+- [ ] Les deux tâches quotidiennes (section 10 bis) sont installées.
+- [ ] Le formulaire de contact envoie bien un email à l'adresse de contact (test depuis la page Contact).

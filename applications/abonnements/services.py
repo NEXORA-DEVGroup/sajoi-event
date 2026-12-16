@@ -7,9 +7,11 @@ from django.utils import timezone
 
 from applications.noyau.models import ParametresSite
 from applications.notifications.services import envoyer_email_journalise
+from applications.paiements.recus import envoyer_recu_echeance
 from applications.tarifs.selecteurs import tarif_en_vigueur
 
-from .models import Abonnement, Echeance, ReglagesAbonnements
+from . import cips
+from .models import Abonnement, DroitAvantage, Echeance, ReglagesAbonnements, UtilisationAvantage
 
 
 def ajouter_mois(jour, nombre):
@@ -116,6 +118,8 @@ def marquer_payee(echeance, mode="", reference=""):
     echeance.mode_paiement = mode
     echeance.reference = reference
     echeance.save(update_fields=["statut", "date_paiement", "mode_paiement", "reference"])
+    cips.enregistrer_cotisation(echeance)
+    envoyer_recu_echeance(echeance)  # seulement pour un paiement en ligne ; sans effet sinon
 
     abonnement = echeance.abonnement
     if abonnement.statut == Abonnement.Statut.EN_ATTENTE:
@@ -132,6 +136,7 @@ def _activer(abonnement, debut):
     abonnement.date_debut = debut
     abonnement.date_fin = ajouter_mois(debut, 12)
     abonnement.save(update_fields=["statut", "date_debut", "date_fin"])
+    creer_droits(abonnement)
     # Les échéances suivantes se comptent à partir du jour de l'activation
     for echeance in abonnement.echeances.exclude(statut=Echeance.Statut.PAYEE):
         echeance.date_echeance = ajouter_mois(debut, echeance.rang - 1)
@@ -144,6 +149,27 @@ def _activer(abonnement, debut):
             f"jusqu'au {abonnement.date_fin:%d/%m/%Y}. Merci de votre confiance.\n\nL'équipe SAJOI Event",
             "abonnement_actif",
         ))
+
+
+def creer_droits(abonnement):
+    """Crée les droits d'utilisation des avantages chiffrés de la formule (une seule fois par abonnement)."""
+    for avantage in abonnement.formule.avantages.filter(quantite_par_an__isnull=False):
+        DroitAvantage.objects.get_or_create(
+            abonnement=abonnement, avantage=avantage, defaults={"quantite_totale": avantage.quantite_par_an}
+        )
+
+
+@transaction.atomic
+def utiliser_droit(droit, par=None, note=""):
+    """Enregistre une utilisation d'un avantage. Lève ValueError si l'abonnement n'est pas actif ou si le droit est épuisé."""
+    droit = DroitAvantage.objects.select_for_update().select_related("abonnement").get(pk=droit.pk)
+    if droit.abonnement.statut != Abonnement.Statut.ACTIF:
+        raise ValueError("L'abonnement n'est pas actif.")
+    if droit.restant <= 0:
+        raise ValueError("Cet avantage est déjà entièrement utilisé.")
+    droit.quantite_utilisee += 1
+    droit.save(update_fields=["quantite_utilisee"])
+    return UtilisationAvantage.objects.create(droit=droit, par=par, note=note)
 
 
 def marquer_retards(aujourdhui=None, jours_de_grace=None):
@@ -168,6 +194,7 @@ def marquer_retards(aujourdhui=None, jours_de_grace=None):
     ).exclude(echeances__statut__in=[Echeance.Statut.A_PAYER, Echeance.Statut.EN_RETARD]).update(
         statut=Abonnement.Statut.TERMINE
     )
+    cips.appliquer_remises_a_zero(aujourdhui)
     return nb_retards, suspendus, termines
 
 

@@ -1,19 +1,20 @@
 # Enregistrement des modèles de personnalisation dans l'admin Django
 from django.contrib import admin
 from django.utils.html import format_html
+from unfold.admin import ModelAdmin, TabularInline
 
 from .models import DemandeDecoration, OptionGateau, PhotoDecoration
 
 
 @admin.register(OptionGateau)
-class OptionGateauAdmin(admin.ModelAdmin):
+class OptionGateauAdmin(ModelAdmin):
     list_display = ("nom", "type", "actif", "ordre", "supplement")
     list_filter = ("type", "actif")
     list_editable = ("actif", "ordre")
     search_fields = ("nom",)
 
 
-class PhotoDecorationInline(admin.TabularInline):
+class PhotoDecorationInline(TabularInline):
     model = PhotoDecoration
     extra = 0
     can_delete = False
@@ -44,7 +45,7 @@ marquer_refusee = admin.action(description="Marquer comme refusée")(_statut("re
 
 
 @admin.register(DemandeDecoration)
-class DemandeDecorationAdmin(admin.ModelAdmin):
+class DemandeDecorationAdmin(ModelAdmin):
     list_display = ("numero", "nom_client", "type_evenement", "date_evenement", "ville", "statut", "devis_montant", "cree_le")
     list_filter = ("statut", "type_evenement", "pays")
     search_fields = ("numero", "nom_client", "telephone", "email")

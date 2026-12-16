@@ -1,0 +1,81 @@
+{% extends "tableau_de_bord/base_tableau_de_bord.html" %}
+{% load contexte_site %}
+{% block gestion %}
+<p class="secondaire"><a href="{% url 'gestion:abonnements' %}">Abonnements</a></p>
+<h1>Abonnement {{ abonnement.numero }}</h1>
+<p><strong>{{ abonnement.formule.nom }}</strong>, {{ abonnement.get_type_display|lower }}, {{ abonnement.get_rythme_display|lower }}.</p>
+<p>Client : {{ abonnement.client.get_full_name|default:abonnement.client.email }} ({{ abonnement.client.email }}{% if abonnement.client.telephone %}, {{ abonnement.client.telephone }}{% endif %})</p>
+<p>Surprises livrées en {{ abonnement.pays_service.nom }}{% if abonnement.nom_beneficiaire %} pour {{ abonnement.nom_beneficiaire }}{% endif %}.</p>
+<div class="avis"><strong>{{ abonnement.get_statut_display }}</strong>
+  {% if abonnement.date_fin %}<br>Valable du {{ abonnement.date_debut|date:"d/m/Y" }} au {{ abonnement.date_fin|date:"d/m/Y" }}.{% endif %}
+</div>
+<h2 style="font-size:18px">Échéances</h2>
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>N°</th><th>Date</th><th>Montant</th><th>Statut</th><th>Paiement</th></tr></thead>
+  <tbody>
+  {% for e in echeances %}
+  <tr>
+    <td>{{ e.rang }}</td>
+    <td>{{ e.date_echeance|date:"d/m/Y" }}</td>
+    <td>{{ e.montant|floatformat:"0g" }} {{ abonnement.devise|symbole }}</td>
+    <td>{{ e.get_statut_display }}</td>
+    <td>
+      {% if e.statut == "payee" %}
+        {{ e.date_paiement|date:"d/m/Y" }}, {{ e.mode_paiement }}{% if e.reference %} ({{ e.reference }}){% endif %}
+      {% else %}
+      <form method="post" action="{% url 'gestion:payer_echeance' abonnement.numero e.rang %}" class="actions">
+        {% csrf_token %}
+        <label for="mode{{ e.rang }}" style="position:absolute;left:-9999px">Mode de paiement</label>
+        <select id="mode{{ e.rang }}" name="mode">{% for valeur, nom in formulaire.fields.mode.choices %}<option value="{{ valeur }}">{{ nom }}</option>{% endfor %}</select>
+        <label for="ref{{ e.rang }}" style="position:absolute;left:-9999px">Référence</label>
+        <input id="ref{{ e.rang }}" name="reference" placeholder="Référence" style="width:130px">
+        <button class="bouton petit" type="submit">Marquer payée</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if droits %}
+<h2 style="font-size:18px;margin-top:24px">Avantages suivis</h2>
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>Avantage</th><th>Utilisé</th><th>Reste</th><th></th></tr></thead>
+  <tbody>
+  {% for d in droits %}
+  <tr>
+    <td>{{ d.avantage.libelle }}</td>
+    <td>{{ d.quantite_utilisee }} / {{ d.quantite_totale }}</td>
+    <td>{{ d.restant }}</td>
+    <td>{% if d.restant > 0 and abonnement.statut == "actif" %}
+      <form method="post" action="{% url 'gestion:utiliser_avantage' abonnement.numero d.pk %}" class="actions">
+        {% csrf_token %}
+        <label for="note{{ d.pk }}" style="position:absolute;left:-9999px">Note</label>
+        <input id="note{{ d.pk }}" name="note" placeholder="Note (facultatif)" style="width:150px">
+        <button class="bouton petit" type="submit">Marquer utilisé</button>
+      </form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% if cips %}
+<h2 style="font-size:18px;margin-top:24px">Compte CIPS</h2>
+<p>Points : <strong>{{ cips.points|floatformat:"0g" }} {{ abonnement.devise|symbole }}</strong>. Parts acquises : <strong>{{ cips.parts }}</strong>.
+{% if cips.prochain %}Prochain palier : {{ cips.prochain.seuil|floatformat:"0g" }} {{ abonnement.devise|symbole }} ({{ cips.prochain.parts }} part(s)).{% endif %}</p>
+<table class="tableau"><thead><tr><th>Palier</th><th>Parts</th><th></th></tr></thead>
+<tbody>{% for p in cips.paliers %}<tr><td>{{ p.seuil|floatformat:"0g" }} {{ abonnement.devise|symbole }}</td><td>{{ p.parts }}</td><td>{% if p.atteint %}Atteint{% endif %}</td></tr>{% empty %}<tr><td colspan="3">Aucun palier défini.</td></tr>{% endfor %}</tbody></table>
+
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>Date</th><th>Type</th><th>Montant de départ</th><th>Points</th></tr></thead>
+  <tbody>{% for e in cips.ecritures %}<tr><td>{{ e.cree_le|date:"d/m/Y" }}</td><td>{{ e.get_type_display }}</td><td>{{ e.base|floatformat:"0g" }}</td><td>{{ e.montant|floatformat:"0g" }}</td></tr>{% empty %}<tr><td colspan="4">Aucune écriture pour le moment.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
+<p class="secondaire">Le premier paiement active l'abonnement pour un an et recale les dates des échéances suivantes.</p>
+{% endblock %}

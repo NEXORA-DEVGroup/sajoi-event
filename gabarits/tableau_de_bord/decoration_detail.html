@@ -1,0 +1,35 @@
+{% extends "tableau_de_bord/base_tableau_de_bord.html" %}
+{% block gestion %}
+<p class="secondaire"><a href="{% url 'gestion:decorations' %}">Demandes de décoration</a></p>
+<h1>Demande {{ demande.numero }}</h1>
+<div class="deux-colonnes">
+  <div>
+    <h2 style="font-size:18px">Le client</h2>
+    <p>{{ demande.nom_client }}<br>{{ demande.telephone }}{% if demande.email %}<br>{{ demande.email }}{% endif %}</p>
+    <h2 style="font-size:18px">L'événement</h2>
+    <p>{{ demande.get_type_evenement_display }} le {{ demande.date_evenement|date:"d/m/Y" }}<br>
+    {{ demande.ville.nom }}, {{ demande.pays.nom }}<br>{{ demande.adresse_lieu }}</p>
+    <h2 style="font-size:18px">L'espace</h2>
+    <p>{% if demande.longueur_m %}{{ demande.longueur_m }} m x {{ demande.largeur_m }} m{% if demande.hauteur_m %} x {{ demande.hauteur_m }} m{% endif %}{% else %}Mesures non indiquées{% endif %}</p>
+    <h2 style="font-size:18px">Souhaits</h2>
+    <p>{% if demande.style %}Style : {{ demande.get_style_display }}<br>{% endif %}{% if demande.couleurs %}Couleurs : {{ demande.couleurs }}<br>{% endif %}{% if demande.budget_indicatif %}Budget indicatif : {{ demande.budget_indicatif|floatformat:"0g" }} {{ demande.devise }}<br>{% endif %}{{ demande.idees|linebreaksbr }}</p>
+    {% if photos %}
+    <h2 style="font-size:18px">Photos</h2>
+    <p>{% for ph in photos %}<a href="{{ ph.image.url }}" target="_blank"><img src="{{ ph.image.url }}" alt="Photo {{ forloop.counter }}" style="max-height:110px;border-radius:8px;margin:0 6px 6px 0"></a>{% endfor %}</p>
+    {% endif %}
+  </div>
+  <form method="post">
+    <h2 style="font-size:18px">Suivi</h2>
+    {% csrf_token %}
+    {% for champ in form %}
+    <div class="champ">
+      <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+      {{ champ }}
+      {% if champ.help_text %}<p class="secondaire" style="margin:4px 0 0">{{ champ.help_text }}</p>{% endif %}
+      {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+    <button class="bouton" type="submit">Enregistrer</button>
+  </form>
+</div>
+{% endblock %}

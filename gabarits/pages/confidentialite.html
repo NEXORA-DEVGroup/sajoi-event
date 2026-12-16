@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}Confidentialité | {{ ctx.site.nom_site }}{% endblock %}
+{% block description %}Comment {{ ctx.site.nom_site }} utilise et protège vos données personnelles.{% endblock %}
+{% block contenu %}
+<article class="page-texte">
+  <h1>Protection des données personnelles</h1>
+  <p class="avis">Texte provisoire : à faire valider par un juriste avant la mise en ligne. Les points en jaune restent à confirmer.</p>
+
+  <h2>Responsable du traitement</h2>
+  <p>{% if ctx.site.raison_sociale %}{{ ctx.site.raison_sociale }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}, contact :
+    {% if ctx.site.email_contact %}<a href="mailto:{{ ctx.site.email_contact }}">{{ ctx.site.email_contact }}</a>{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}.</p>
+
+  <h2>Données que nous recueillons</h2>
+  <ul>
+    <li>Votre compte : nom, adresse e-mail, téléphone, mot de passe (stocké de façon chiffrée).</li>
+    <li>Vos commandes : produits, adresse et quartier de livraison, historique de suivi.</li>
+    <li>Vos demandes de décoration : mesures de l'espace, photos que vous envoyez, date et lieu de l'événement.</li>
+    <li>Vos abonnements : formule, échéances et paiements.</li>
+  </ul>
+
+  <h2>À quoi servent ces données</h2>
+  <p>Préparer et livrer vos commandes, vous envoyer les messages de suivi (e-mail), gérer votre compte et vos abonnements, répondre à vos demandes de devis. Nous ne vendons pas vos données.</p>
+
+  <h2>Qui y a accès</h2>
+  <p>L'équipe de {{ ctx.site.nom_site }} selon son rôle (propriétaire, pâtissier, livreur), et nos prestataires techniques : hébergement, envoi d'e-mails, paiement : <span class="a-completer">[À COMPLÉTER]</span>.</p>
+
+  <h2>Cookies</h2>
+  <p>Le site utilise uniquement des cookies techniques : session de connexion, sécurité des formulaires et pays de livraison choisi. Les polices de caractères sont chargées depuis Google Fonts.</p>
+
+  <h2>Durée de conservation</h2>
+  <p><span class="a-completer">[À COMPLÉTER]</span></p>
+
+  <h2>Vos droits</h2>
+  <p>Vous pouvez demander l'accès, la correction ou la suppression de vos données en nous écrivant
+    {% if ctx.site.email_contact %}à <a href="mailto:{{ ctx.site.email_contact }}">{{ ctx.site.email_contact }}</a>{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}.
+    Texte de loi applicable (Burkina Faso, Canada) : <span class="a-completer">[À COMPLÉTER]</span>.</p>
+</article>
+{% endblock %}

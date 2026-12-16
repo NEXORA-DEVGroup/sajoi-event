@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load contexte_site %}
 {% block titre %}{{ produit.nom }} | {{ ctx.site.nom_site }}{% endblock %}
+{% block description %}{{ produit.description|default:produit.nom|truncatechars:155 }}{% endblock %}
 {% block contenu %}
 <p class="secondaire" style="margin-top:20px"><a href="{% url 'catalogue:categorie' produit.categorie.slug %}">{{ produit.categorie.nom }}</a></p>
 <div class="fiche">
@@ -24,15 +25,18 @@
         {% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
       </div>
       {% endfor %}
-      <button class="bouton" type="submit">Ajouter au panier</button>
+      <button class="bouton" type="submit">Commander ce modèle</button>
     </form>
     {% elif tarif %}
     <form method="post" action="{% url 'commandes:ajouter' produit.pk %}" class="ligne-form">
       {% csrf_token %}
       <label for="quantite">Quantité</label>
       <input id="quantite" type="number" name="quantite" value="1" min="1" max="99">
-      <button class="bouton" type="submit">Ajouter au panier</button>
+      <button class="bouton" type="submit">Commander ce modèle</button>
     </form>
+    {% else %}
+    <p class="secondaire" style="margin-top:16px">Le prix de ce modèle est confirmé avant la commande.</p>
+    <p><a class="bouton" href="{% url 'noyau:contact' %}?produit={{ produit.slug }}">Commander ce modèle</a></p>
     {% endif %}
   </div>
 </div>

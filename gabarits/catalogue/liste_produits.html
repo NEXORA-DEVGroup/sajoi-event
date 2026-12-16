@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block titre %}{{ categorie.nom }} | {{ ctx.site.nom_site }}{% endblock %}
+{% block description %}{{ categorie.description|default:categorie.nom|truncatechars:155 }}{% endblock %}
 {% block contenu %}
 <h1 style="margin-top:24px">{{ categorie.nom }}</h1>
 {% if categorie.description %}<p class="secondaire">{{ categorie.description }}</p>{% endif %}

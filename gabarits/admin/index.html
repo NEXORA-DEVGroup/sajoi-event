@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"SAJOI Event" }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:24px">
+  {% for c in chiffres %}
+  <a href="{{ c.lien }}" class="block rounded-default border border-base-200 bg-white p-6 shadow-xs dark:border-base-800 dark:bg-base-900" style="text-decoration:none">
+    <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark" style="margin:0">{{ c.titre }}</p>
+    <p class="text-font-important-light dark:text-font-important-dark" style="margin:8px 0 0;font-size:34px;font-weight:700;line-height:1">{{ c.valeur }}</p>
+  </a>
+  {% endfor %}
+</div>
+
+{% if dernieres_commandes %}
+<div class="rounded-default border border-base-200 bg-white p-6 shadow-xs dark:border-base-800 dark:bg-base-900" style="margin-bottom:24px">
+  <h2 class="text-font-important-light dark:text-font-important-dark" style="margin:0 0 12px;font-size:16px;font-weight:600">Dernières commandes</h2>
+  <div style="overflow-x:auto">
+  <table style="width:100%;border-collapse:collapse;font-size:14px">
+    <thead><tr style="text-align:left"><th style="padding:6px 8px">Numéro</th><th style="padding:6px 8px">Client</th><th style="padding:6px 8px">Statut</th><th style="padding:6px 8px">Total</th></tr></thead>
+    <tbody>
+    {% for c in dernieres_commandes %}
+      <tr><td style="padding:6px 8px"><a href="{% url 'admin:commandes_commande_change' c.pk %}">{{ c.numero }}</a></td><td style="padding:6px 8px">{{ c.nom_client }}</td><td style="padding:6px 8px">{{ c.get_statut_display }}</td><td style="padding:6px 8px">{{ c.total|floatformat:"0g" }} {{ c.devise }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

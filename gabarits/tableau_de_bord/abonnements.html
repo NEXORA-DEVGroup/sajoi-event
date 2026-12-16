@@ -1,0 +1,33 @@
+{% extends "tableau_de_bord/base_tableau_de_bord.html" %}
+{% load contexte_site %}
+{% block gestion %}
+<h1>Abonnements</h1>
+<p class="menu" style="margin-bottom:12px">
+  <a href="{% url 'gestion:abonnements' %}">Tous</a>
+  {% for code, nom in statuts %}<a href="?statut={{ code }}"{% if code == statut %} style="background:var(--teinte);font-weight:700"{% endif %}>{{ nom }}</a>{% endfor %}
+</p>
+{% if lignes %}
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>N°</th><th>Client</th><th>Formule</th><th>Statut</th><th>Prochaine échéance</th><th></th></tr></thead>
+  <tbody>
+  {% for l in lignes %}
+  <tr>
+    <td>{{ l.abonnement.numero }}</td>
+    <td>{{ l.abonnement.client.get_full_name|default:l.abonnement.client.email }}</td>
+    <td>{{ l.abonnement.formule.nom }} ({{ l.abonnement.get_type_display }})</td>
+    <td>{{ l.abonnement.get_statut_display }}</td>
+    <td>{% if l.prochaine %}{{ l.prochaine.date_echeance|date:"d/m/Y" }}, {{ l.prochaine.montant|floatformat:"0g" }} {{ l.abonnement.devise|symbole }}{% else %}Aucune{% endif %}</td>
+    <td><a class="bouton petit" href="{% url 'gestion:abonnement' l.abonnement.numero %}">Ouvrir</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="secondaire">
+  {% if page.has_previous %}<a href="?{% if statut %}statut={{ statut }}&amp;{% endif %}page={{ page.previous_page_number }}">Précédent</a>{% endif %}
+  Page {{ page.number }} sur {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?{% if statut %}statut={{ statut }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant</a>{% endif %}
+</p>
+{% else %}<p class="secondaire">Aucun abonnement.</p>{% endif %}
+{% endblock %}

@@ -5,3 +5,5 @@ django-environ
 django-htmx
 whitenoise
 gunicorn
+django-unfold>=0.112,<1
+reportlab

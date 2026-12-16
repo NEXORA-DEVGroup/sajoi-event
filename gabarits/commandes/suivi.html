@@ -26,6 +26,8 @@
 </ol>
 {% endif %}
 <h3>Détails</h3>
+{% if recu_disponible %}<p><a class="bouton" href="{% url 'paiements:recu_commande' commande.numero %}">Télécharger mon reçu (PDF)</a></p>{% endif %}
+
 {% for l in commande.lignes.all %}<p>{{ l.libelle }} x {{ l.quantite }} : {{ l.montant|floatformat:"0g" }} {{ commande.devise|symbole }}</p>{% endfor %}
 {% if commande.frais_livraison %}<p>Livraison : {{ commande.frais_livraison|floatformat:"0g" }} {{ commande.devise|symbole }}</p>{% endif %}
 <p class="total">Total : {{ commande.total|floatformat:"0g" }} {{ commande.devise|symbole }}</p>

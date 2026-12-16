@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titre %}Conditions de vente | {{ ctx.site.nom_site }}{% endblock %}
+{% block description %}Conditions de vente de {{ ctx.site.nom_site }} : prix, paiement, livraison, annulation et réclamations.{% endblock %}
+{% block contenu %}
+<article class="page-texte">
+  <h1>Conditions de vente</h1>
+  <p class="avis">Texte provisoire : les points marqués en jaune dépendent de {{ ctx.site.nom_site }} et doivent être confirmés, puis le texte validé par un juriste avant la mise en ligne.</p>
+
+  <h2>1. Vendeur</h2>
+  <p>Les ventes sont réalisées par {% if ctx.site.raison_sociale %}{{ ctx.site.raison_sociale }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}, dont les coordonnées figurent dans les <a href="{% url 'noyau:mentions_legales' %}">mentions légales</a>.</p>
+
+  <h2>2. Produits et services</h2>
+  <p>Le site propose des gâteaux, des produits « Surprise », des demandes de décoration sur devis et des abonnements. Les gâteaux sur mesure sont préparés après votre commande selon les choix que vous avez faits (parts, étages, parfum, couleur, texte, modèle).</p>
+
+  <h2>3. Prix</h2>
+  <p>Les prix dépendent du pays de livraison choisi : en FCFA pour une livraison en Afrique, en dollars canadiens (CAD) pour les autres continents. Le prix affiché au moment de la commande est celui qui s'applique, il ne change plus après validation. Les frais de livraison sont indiqués avant la validation. Taxes : <span class="a-completer">[À COMPLÉTER]</span></p>
+
+  <h2>4. Commande</h2>
+  <p>La commande est enregistrée lorsque vous la validez. Vous recevez un numéro de commande et pouvez suivre son avancement : reçue, en préparation, en cours de livraison, livrée.</p>
+
+  <h2>5. Paiement</h2>
+  <p>Moyens de paiement proposés : <span class="a-completer">[À COMPLÉTER]</span>. Délai de paiement : <span class="a-completer">[À COMPLÉTER]</span>.</p>
+
+  <h2>6. Livraison</h2>
+  <p>La livraison est proposée dans les villes ouvertes sur le site. Les frais dépendent du quartier de livraison. Délais de livraison : <span class="a-completer">[À COMPLÉTER]</span>. Délai minimum entre la commande d'un gâteau et sa livraison : <span class="a-completer">[À COMPLÉTER]</span>.</p>
+
+  <h2>7. Modification et annulation</h2>
+  <p>Conditions pour modifier ou annuler une commande, avec ou sans remboursement : <span class="a-completer">[À COMPLÉTER]</span>. Cas des gâteaux sur mesure : <span class="a-completer">[À COMPLÉTER]</span>.</p>
+
+  <h2>8. Abonnements</h2>
+  <p>Les formules d'abonnement sont payables à l'année ou au mois. Conditions de renouvellement, de retard de paiement et de résiliation : <span class="a-completer">[À COMPLÉTER]</span>.</p>
+
+  <h2>9. Réclamations</h2>
+  <p>Pour toute réclamation, écrivez-nous
+    {% if ctx.site.email_contact %}à <a href="mailto:{{ ctx.site.email_contact }}">{{ ctx.site.email_contact }}</a>{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}
+    en indiquant votre numéro de commande. Délai de réponse : <span class="a-completer">[À COMPLÉTER]</span>.</p>
+
+  <h2>10. Droit applicable</h2>
+  <p>Droit applicable et juridiction compétente : <span class="a-completer">[À COMPLÉTER]</span>.</p>
+</article>
+{% endblock %}

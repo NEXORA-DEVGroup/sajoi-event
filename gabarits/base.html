@@ -3,9 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('js')</script>
   <title>{% block titre %}{{ ctx.site.nom_site }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ ctx.site.slogan|default:ctx.site.nom_site }}. Gâteaux sur mesure, décoration et surprises pour vos événements.{% endblock %}">
+  <meta name="theme-color" content="#4B2D8F">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:site_name" content="{{ ctx.site.nom_site }}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Sora:wght@600;700&amp;display=swap">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mobile.css' %}">
 </head>
 <body>
   <div class="bandeau">
@@ -25,7 +33,9 @@
   <header class="entete">
     <div class="conteneur">
       <a href="{% url 'noyau:accueil' %}"><img src="{% static 'images/logo.jpg' %}" alt="{{ ctx.site.nom_site }}"></a>
-      <nav class="menu" aria-label="Catégories">
+      <a class="bouton panier-lien" href="{% url 'commandes:panier' %}">Panier ({{ ctx.nb_panier }})</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="menu-principal">Menu</button>
+      <nav id="menu-principal" class="menu" aria-label="Menu principal">
         {% for c in ctx.categories %}<a href="{% url 'catalogue:categorie' c.slug %}">{{ c.nom }}</a>{% endfor %}
         <a href="{% url 'commandes:suivi' %}">Suivre ma commande</a>
         <a href="{% url 'abonnements:formules' %}">Abonnements</a>
@@ -38,7 +48,6 @@
         <a href="{% url 'comptes:inscription' %}">Inscription</a>
         {% endif %}
       </nav>
-      <a class="bouton" href="{% url 'commandes:panier' %}" style="margin-left:auto">Panier ({{ ctx.nb_panier }})</a>
     </div>
     <div class="lisere"></div>
   </header>
@@ -48,8 +57,15 @@
   <footer class="pied">
     <div class="conteneur">
       <span>{{ ctx.site.nom_site }}{% if ctx.site.slogan %} : {{ ctx.site.slogan }}{% endif %}</span>
-      <span>{{ ctx.site.adresse }}{% if ctx.site.email_contact %}, <a href="mailto:{{ ctx.site.email_contact }}">{{ ctx.site.email_contact }}</a>{% endif %}</span>
+      <span>{{ ctx.site.adresse }}{% if ctx.site.email_contact %}{% if ctx.site.adresse %}, {% endif %}<a href="mailto:{{ ctx.site.email_contact }}">{{ ctx.site.email_contact }}</a>{% endif %}</span>
+      <nav class="pied-liens" aria-label="Informations">
+        <a href="{% url 'noyau:contact' %}">Contact</a>
+        <a href="{% url 'noyau:conditions_de_vente' %}">Conditions de vente</a>
+        <a href="{% url 'noyau:mentions_legales' %}">Mentions légales</a>
+        <a href="{% url 'noyau:confidentialite' %}">Confidentialité</a>
+      </nav>
     </div>
   </footer>
+  <script src="{% static 'js/principal.js' %}" defer></script>
 </body>
 </html>

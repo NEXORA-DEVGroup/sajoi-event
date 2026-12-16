@@ -3,7 +3,11 @@
 <h1>Tableau de bord</h1>
 <div class="cartes-chiffres">
   {% for nom, n in comptes %}<div class="carte"><span class="secondaire">{{ nom }}</span><span class="chiffre">{{ n }}</span></div>{% endfor %}
-  <div class="carte"><span class="secondaire">Nouvelles demandes de décoration</span><span class="chiffre">{{ nouvelles_demandes }}</span></div>
+  {% if nouvelles_demandes is not None %}<a class="carte" href="{% url 'gestion:decorations' %}?statut=nouvelle" style="text-decoration:none;color:inherit"><span class="secondaire">Nouvelles demandes de décoration</span><span class="chiffre">{{ nouvelles_demandes }}</span></a>{% endif %}
+  {% if abonnements_a_activer is not None %}
+  <a class="carte" href="{% url 'gestion:abonnements' %}?statut=en_attente" style="text-decoration:none;color:inherit"><span class="secondaire">Abonnements à activer</span><span class="chiffre">{{ abonnements_a_activer }}</span></a>
+  <a class="carte" href="{% url 'gestion:abonnements' %}?statut=suspendu" style="text-decoration:none;color:inherit"><span class="secondaire">Abonnements suspendus</span><span class="chiffre">{{ abonnements_suspendus }}</span></a>
+  {% endif %}
 </div>
 {% if stock_faible %}
 <div class="avis"><strong>Stock faible :</strong> {% for p in stock_faible %}{{ p.nom }} ({{ p.quantite_en_stock }}){% if not forloop.last %}, {% endif %}{% endfor %}</div>

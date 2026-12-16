@@ -1,11 +1,12 @@
 from django.contrib import admin
 from django.core.files.storage import default_storage
 from django.utils.html import format_html
+from unfold.admin import ModelAdmin, TabularInline
 
 from .models import Commande, HistoriqueStatut, LigneCommande
 
 
-class LigneCommandeInline(admin.TabularInline):
+class LigneCommandeInline(TabularInline):
     model = LigneCommande
     extra = 0
     can_delete = False
@@ -22,7 +23,7 @@ class LigneCommandeInline(admin.TabularInline):
         return False
 
 
-class HistoriqueStatutInline(admin.TabularInline):
+class HistoriqueStatutInline(TabularInline):
     model = HistoriqueStatut
     extra = 0
     can_delete = False
@@ -64,7 +65,7 @@ def annuler(modeladmin, request, queryset):
 
 
 @admin.register(Commande)
-class CommandeAdmin(admin.ModelAdmin):
+class CommandeAdmin(ModelAdmin):
     list_display = ("numero", "nom_client", "statut", "total", "devise", "pays_livraison", "mode_paiement", "cree_le")
     list_filter = ("statut", "zone_tarifaire", "mode_paiement", "pays_livraison")
     search_fields = ("numero", "nom_client", "telephone", "email")

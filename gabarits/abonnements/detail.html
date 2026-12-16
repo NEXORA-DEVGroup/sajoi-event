@@ -14,9 +14,17 @@
 <div class="table-defile">
 <table class="tableau">
   <thead><tr><th>N°</th><th>Date</th><th>Montant</th><th>Statut</th></tr></thead>
-  <tbody>{% for e in echeances %}<tr><td>{{ e.rang }}</td><td>{{ e.date_echeance|date:"d/m/Y" }}</td><td>{{ e.montant|floatformat:"0g" }} {{ abonnement.devise|symbole }}</td><td>{{ e.get_statut_display }}</td></tr>{% endfor %}</tbody>
+  <tbody>{% for e, recu in echeances %}<tr><td>{{ e.rang }}</td><td>{{ e.date_echeance|date:"d/m/Y" }}</td><td>{{ e.montant|floatformat:"0g" }} {{ abonnement.devise|symbole }}</td><td>{{ e.get_statut_display }}{% if recu %} · <a href="{% url 'abonnements:recu_echeance' abonnement.numero e.rang %}">Reçu PDF</a>{% endif %}</td></tr>{% endfor %}</tbody>
 </table>
 </div>
 <h2 style="font-size:18px;margin-top:24px">Vos avantages</h2>
-<ul style="line-height:1.7;padding-left:20px">{% for a in avantages %}<li>{{ a.libelle }}</li>{% endfor %}</ul>
+<ul style="line-height:1.7;padding-left:20px">{% for a, droit in avantages %}<li>{{ a.libelle }}{% if droit %} <span class="secondaire">: utilisé {{ droit.quantite_utilisee }} fois sur {{ droit.quantite_totale }}, il en reste {{ droit.restant }}</span>{% endif %}</li>{% endfor %}</ul>
+{% if cips %}
+<h2 style="font-size:18px;margin-top:24px">Votre CIPS</h2>
+<p>Points accumulés : <strong>{{ cips.points|floatformat:"0g" }} {{ abonnement.devise|symbole }}</strong>. Parts acquises : <strong>{{ cips.parts }}</strong>.
+{% if cips.prochain %}<br><span class="secondaire">Prochain palier : {{ cips.prochain.seuil|floatformat:"0g" }} {{ abonnement.devise|symbole }} pour {{ cips.prochain.parts }} part(s).</span>{% endif %}</p>
+<table class="tableau"><thead><tr><th>Palier</th><th>Parts</th><th></th></tr></thead>
+<tbody>{% for p in cips.paliers %}<tr><td>{{ p.seuil|floatformat:"0g" }} {{ abonnement.devise|symbole }}</td><td>{{ p.parts }}</td><td>{% if p.atteint %}Atteint{% endif %}</td></tr>{% empty %}<tr><td colspan="3">Aucun palier défini.</td></tr>{% endfor %}</tbody></table>
+
+{% endif %}
 {% endblock %}

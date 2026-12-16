@@ -1,26 +1,29 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
 
-from .models import ParametresSite, Pays, SecteurLivraison, TarifLivraison, Ville, ZoneTarifaire
+from django.utils.html import format_html
+
+from .models import DiapositiveAccueil, ParametresSite, Pays, SecteurLivraison, TarifLivraison, Ville, ZoneTarifaire
 
 
 @admin.register(ZoneTarifaire)
-class ZoneTarifaireAdmin(admin.ModelAdmin):
+class ZoneTarifaireAdmin(ModelAdmin):
     list_display = ("nom", "code", "devise")
 
 
 @admin.register(Pays)
-class PaysAdmin(admin.ModelAdmin):
+class PaysAdmin(ModelAdmin):
     list_display = ("nom", "code_iso", "continent", "zone_tarifaire", "actif")
     list_filter = ("continent", "zone_tarifaire", "actif")
     search_fields = ("nom", "code_iso")
 
 
-class TarifLivraisonInline(admin.TabularInline):
+class TarifLivraisonInline(TabularInline):
     model = TarifLivraison
     extra = 1
 
 
-class SecteurLivraisonInline(admin.TabularInline):
+class SecteurLivraisonInline(TabularInline):
     model = SecteurLivraison
     extra = 3
 
@@ -33,7 +36,7 @@ class SecteurLivraisonInline(admin.TabularInline):
 
 
 @admin.register(Ville)
-class VilleAdmin(admin.ModelAdmin):
+class VilleAdmin(ModelAdmin):
     list_display = ("nom", "pays", "active")
     list_filter = ("pays", "active")
     search_fields = ("nom",)
@@ -41,9 +44,19 @@ class VilleAdmin(admin.ModelAdmin):
 
 
 @admin.register(ParametresSite)
-class ParametresSiteAdmin(admin.ModelAdmin):
+class ParametresSiteAdmin(ModelAdmin):
     def has_add_permission(self, request):
         return not ParametresSite.objects.exists()
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(DiapositiveAccueil)
+class DiapositiveAccueilAdmin(ModelAdmin):
+    list_display = ("apercu", "legende", "lien", "ordre", "active")
+    list_editable = ("ordre", "active")
+
+    @admin.display(description="Aperçu")
+    def apercu(self, diapo):
+        return format_html('<img src="{}" alt="" style="height:48px;width:72px;object-fit:cover;border-radius:6px">', diapo.image.url) if diapo.image else "-"

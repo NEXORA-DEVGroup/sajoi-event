@@ -14,6 +14,7 @@ DEBUG = env.bool("DEBUG", default=False)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 
 INSTALLED_APPS = [
+    "unfold",  # habillage de l'administration : doit précéder django.contrib.admin
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -35,6 +36,8 @@ INSTALLED_APPS = [
     "applications.abonnements",
     # "applications.services",
 ]
+
+from configuration.admin_unfold import UNFOLD  # noqa: E402,F401
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

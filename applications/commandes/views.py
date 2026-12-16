@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 from applications.catalogue.models import Produit
 from applications.noyau.contexte import pays_courant
 from applications.paiements.fournisseurs.base import PrestataireNonConfigure
+from applications.paiements.recus import paiement_pour_recu
 from applications.paiements.services import initier_paiement, moyens_actifs
 from applications.tarifs.selecteurs import TarifManquant
 
@@ -90,7 +91,9 @@ def confirmation(request, numero):
     if request.session.get("derniere_commande") != numero:
         return redirect("commandes:suivi")
     commande = get_object_or_404(Commande, numero=numero)
-    return render(request, "commandes/confirmation.html", {"commande": commande})
+    return render(request, "commandes/confirmation.html", {
+        "commande": commande, "recu_disponible": paiement_pour_recu(commande) is not None,
+    })
 
 
 def _chiffres(texte):
@@ -114,6 +117,11 @@ def suivi(request):
         commande = Commande.objects.filter(numero=numero).first()
         if commande is None or not _contact_correspond(commande, contact):
             commande, introuvable = None, True
+        else:
+            # Contact vérifié : cette personne peut télécharger le reçu de cette commande.
+            autorises = request.session.get("recus_autorises") or []
+            if commande.numero not in autorises:
+                request.session["recus_autorises"] = autorises[-19:] + [commande.numero]
 
     etapes = []
     if commande and commande.statut != Commande.Statut.ANNULEE:
@@ -124,4 +132,5 @@ def suivi(request):
                            "texte": {"fait": "Terminé", "en_cours": "Étape actuelle", "a_venir": "À venir"}[etat]})
     return render(request, "commandes/suivi.html", {
         "form": form, "commande": commande, "introuvable": introuvable, "etapes": etapes,
+        "recu_disponible": bool(commande) and paiement_pour_recu(commande) is not None,
     })

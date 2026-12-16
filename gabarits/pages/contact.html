@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}Contact | {{ ctx.site.nom_site }}{% endblock %}
+{% block description %}Contactez {{ ctx.site.nom_site }} : téléphone au Burkina Faso et au Canada, e-mail et adresse.{% endblock %}
+{% block contenu %}
+<article class="page-texte">
+  <h1>Nous contacter</h1>
+  <section class="carte" style="padding:20px">
+    <p><strong>Burkina Faso</strong><br>{% if ctx.site.telephone_burkina %}<a href="tel:{{ ctx.site.telephone_burkina|cut:' ' }}">{{ ctx.site.telephone_burkina }}</a>{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
+    <p><strong>Canada</strong><br>{% if ctx.site.telephone_canada %}<a href="tel:{{ ctx.site.telephone_canada|cut:' ' }}">{{ ctx.site.telephone_canada }}</a>{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
+    <p><strong>E-mail</strong><br>{% if ctx.site.email_contact %}<a href="mailto:{{ ctx.site.email_contact }}">{{ ctx.site.email_contact }}</a>{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
+    <p><strong>Adresse</strong><br>{% if ctx.site.adresse %}{{ ctx.site.adresse }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
+    <p><strong>Horaires</strong><br><span class="a-completer">[À COMPLÉTER]</span></p>
+  </section>
+  <section class="carte" style="padding:20px;margin-top:16px">
+    <h2>Écrivez-nous</h2>
+    {% if envoye %}<p class="succes" role="status">Merci, votre message a bien été envoyé. Nous vous répondrons rapidement.</p>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ formulaire.non_field_errors }}
+      {% for champ in formulaire %}{% if champ.name != "site_web" %}
+      <p><label for="{{ champ.id_for_label }}">{{ champ.label }}</label><br>{{ champ }}{{ champ.errors }}</p>
+      {% endif %}{% endfor %}
+      <div style="position:absolute;left:-9999px" aria-hidden="true">{{ formulaire.site_web }}</div>
+      <button class="bouton" type="submit">Envoyer</button>
+    </form>
+  </section>
+  <p class="secondaire">Pour connaître l'avancement d'une commande, utilisez <a href="{% url 'commandes:suivi' %}">Suivre ma commande</a>.</p>
+</article>
+{% endblock %}

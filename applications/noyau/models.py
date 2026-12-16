@@ -117,6 +117,14 @@ class ParametresSite(models.Model):
     telephone_canada = models.CharField(max_length=40, blank=True)
     email_contact = models.EmailField(blank=True)
 
+    # Informations légales (affichées dans les mentions légales et les conditions de vente)
+    raison_sociale = models.CharField(max_length=120, blank=True)
+    forme_juridique = models.CharField(max_length=80, blank=True)
+    numero_registre = models.CharField("RCCM / NEQ", max_length=60, blank=True)
+    numero_fiscal = models.CharField("IFU / numéro fiscal", max_length=60, blank=True)
+    responsable_publication = models.CharField(max_length=120, blank=True)
+    hebergeur = models.CharField("hébergeur du site", max_length=160, blank=True)
+
     class Meta:
         verbose_name = "paramètres du site"
         verbose_name_plural = "paramètres du site"
@@ -132,3 +140,30 @@ class ParametresSite(models.Model):
 
     def __str__(self):
         return self.nom_site
+
+
+class DiapositiveAccueil(models.Model):
+    """Une image du diaporama de la page d'accueil (gâteaux, voitures surprise, maisons décorées...)."""
+
+    image = models.ImageField(
+        upload_to="accueil/",
+        help_text="Format 4 pour 3, idéalement 1200 x 900 pixels et moins de 500 Ko. Une photo en hauteur est affichée en entier sur un fond flouté.",
+    )
+    legende = models.CharField(
+        "légende", max_length=120, blank=True,
+        help_text="Courte description : affichée sur l'image et lue par les lecteurs d'écran.",
+    )
+    lien = models.CharField(
+        max_length=200, blank=True,
+        help_text="Facultatif : page ouverte au clic, par exemple /catalogue/patisserie/ ou /decoration/.",
+    )
+    ordre = models.PositiveSmallIntegerField(default=0, help_text="Les petits numéros passent en premier.")
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "diapositive de l'accueil"
+        verbose_name_plural = "diapositives de l'accueil"
+        ordering = ["ordre", "id"]
+
+    def __str__(self):
+        return self.legende or f"Diapositive {self.pk}"

@@ -157,6 +157,30 @@ class AbonnementsTests(TestCase):
         self.client.post("/pays/", {"pays": "CA", "next": "/abonnements/"})
         self.assertContains(self.client.get("/abonnements/"), "$ CA par an")
 
+    def test_bloc_partenaire_cache_tant_que_le_programme_est_ferme(self):
+        self.assertNotContains(self.client.get("/abonnements/"), "Devenir client partenaire")
+
+    def test_bloc_partenaire_visible_quand_le_programme_est_ouvert(self):
+        ReglagesAbonnements.objects.update_or_create(pk=1, defaults={"programme_partenaire_actif": True})
+        r = self.client.get("/abonnements/")
+        self.assertContains(r, "Devenir client partenaire")
+        self.assertContains(r, "?type=partenaire")
+        self.assertContains(r, "50\xa0000")  # premier palier du CIPS
+        # Pays hors Afrique : pas de tarif partenaire, on invite à choisir un pays africain.
+        self.client.post("/pays/", {"pays": "CA", "next": "/abonnements/"})
+        r = self.client.get("/abonnements/")
+        self.assertContains(r, "Devenir client partenaire")
+        self.assertNotContains(r, "?type=partenaire")
+        self.assertContains(r, "pays de livraison en Afrique")
+
+    def test_le_lien_du_bloc_preselectionne_le_type_partenaire(self):
+        ReglagesAbonnements.objects.update_or_create(pk=1, defaults={"programme_partenaire_actif": True})
+        self.client.force_login(self.awa)
+        r = self.client.get("/abonnements/souscrire/confort/?type=partenaire")
+        self.assertEqual(r.context["form"].initial["type_abonne"], "partenaire")
+        r = self.client.get("/abonnements/souscrire/confort/")
+        self.assertEqual(r.context["form"].initial["type_abonne"], "simple")
+
     def test_souscrire_demande_une_connexion_puis_cree_l_abonnement(self):
         self.assertEqual(self.client.get("/abonnements/souscrire/confort/").status_code, 302)
         self.client.force_login(self.awa)
@@ -192,4 +216,4 @@ class AbonnementsTests(TestCase):
 
     def test_ajouter_mois_fin_de_mois(self):
         self.assertEqual(ajouter_mois(date(2026, 1, 31), 1), date(2026, 2, 28))
-        self.assertEqual(ajouter_mois(date(2026, 11, 15), 3), date(2027, 2, 15))
+        self.assertEqual(ajouter_mois(date(2026, 11, 15), 3), date(2027, 2, 15))

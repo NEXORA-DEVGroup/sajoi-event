@@ -79,6 +79,10 @@ class Commande(models.Model):
 
             enregistrer_livraison(self)
 
+            from applications.abonnements.cips import enregistrer_achat
+
+            enregistrer_achat(self)
+
 
 class LigneCommande(models.Model):
     commande = models.ForeignKey(Commande, on_delete=models.CASCADE, related_name="lignes")

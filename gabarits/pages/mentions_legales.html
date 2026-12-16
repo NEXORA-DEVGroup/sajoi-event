@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titre %}Mentions légales | {{ ctx.site.nom_site }}{% endblock %}
+{% block description %}Mentions légales du site {{ ctx.site.nom_site }} : éditeur, responsable de publication et hébergement.{% endblock %}
+{% block contenu %}
+<article class="page-texte">
+  <h1>Mentions légales</h1>
+  <p class="avis">Texte provisoire : les informations marquées en jaune doivent être complétées dans l'espace d'administration (Paramètres du site), et le texte validé par un juriste avant la mise en ligne.</p>
+
+  <h2>Éditeur du site</h2>
+  <p>
+    {% if ctx.site.raison_sociale %}{{ ctx.site.raison_sociale }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}
+    ({% if ctx.site.forme_juridique %}{{ ctx.site.forme_juridique }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %})<br>
+    Nom commercial : {{ ctx.site.nom_site }}<br>
+    Adresse : {% if ctx.site.adresse %}{{ ctx.site.adresse }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}<br>
+    RCCM / NEQ : {% if ctx.site.numero_registre %}{{ ctx.site.numero_registre }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}<br>
+    IFU / numéro fiscal : {% if ctx.site.numero_fiscal %}{{ ctx.site.numero_fiscal }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}
+  </p>
+
+  <h2>Responsable de la publication</h2>
+  <p>{% if ctx.site.responsable_publication %}{{ ctx.site.responsable_publication }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
+
+  <h2>Contact</h2>
+  <p>
+    {% if ctx.site.email_contact %}E-mail : <a href="mailto:{{ ctx.site.email_contact }}">{{ ctx.site.email_contact }}</a><br>{% endif %}
+    {% if ctx.site.telephone_burkina %}Burkina Faso : {{ ctx.site.telephone_burkina }}<br>{% endif %}
+    {% if ctx.site.telephone_canada %}Canada : {{ ctx.site.telephone_canada }}{% endif %}
+    {% if not ctx.site.email_contact and not ctx.site.telephone_burkina and not ctx.site.telephone_canada %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}
+  </p>
+
+  <h2>Hébergement</h2>
+  <p>{% if ctx.site.hebergeur %}{{ ctx.site.hebergeur }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
+
+  <h2>Propriété intellectuelle</h2>
+  <p>Les textes, images, logos et le design de ce site appartiennent à {{ ctx.site.nom_site }} ou à leurs auteurs. Toute reproduction sans autorisation écrite est interdite.</p>
+
+  <h2>Développement du site</h2>
+  <p>Site réalisé par MLG-Junior Services.</p>
+</article>
+{% endblock %}

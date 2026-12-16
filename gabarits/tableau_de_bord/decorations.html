@@ -1,0 +1,29 @@
+{% extends "tableau_de_bord/base_tableau_de_bord.html" %}
+{% block gestion %}
+<h1>Demandes de décoration</h1>
+<p class="menu" style="margin-bottom:12px">
+  <a href="{% url 'gestion:decorations' %}">Toutes</a>
+  {% for code, nom in statuts %}<a href="?statut={{ code }}"{% if code == statut %} style="background:var(--teinte);font-weight:700"{% endif %}>{{ nom }}</a>{% endfor %}
+</p>
+{% if page %}
+<div class="table-defile">
+<table class="tableau">
+  <thead><tr><th>N°</th><th>Client</th><th>Événement</th><th>Date</th><th>Ville</th><th>Statut</th><th></th></tr></thead>
+  <tbody>
+  {% for d in page %}
+  <tr>
+    <td>{{ d.numero }}</td><td>{{ d.nom_client }}</td><td>{{ d.get_type_evenement_display }}</td>
+    <td>{{ d.date_evenement|date:"d/m/Y" }}</td><td>{{ d.ville.nom }}</td><td>{{ d.get_statut_display }}</td>
+    <td><a class="bouton petit" href="{% url 'gestion:decoration' d.numero %}">Ouvrir</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="secondaire">
+  {% if page.has_previous %}<a href="?{% if statut %}statut={{ statut }}&amp;{% endif %}page={{ page.previous_page_number }}">Précédent</a>{% endif %}
+  Page {{ page.number }} sur {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?{% if statut %}statut={{ statut }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant</a>{% endif %}
+</p>
+{% else %}<p class="secondaire">Aucune demande.</p>{% endif %}
+{% endblock %}
