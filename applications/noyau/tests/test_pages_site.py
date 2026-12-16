@@ -138,6 +138,9 @@ class CommanderUnModeleTests(TestCase):
 
 class DiaporamaAccueilTests(TestCase):
     def setUp(self):
+        # La migration 0006 charge les diapositives par défaut : on part d'un diaporama vide.
+        from applications.noyau.models import DiapositiveAccueil
+        DiapositiveAccueil.objects.all().delete()
         zone = ZoneTarifaire.objects.create(code="afrique", nom="Afrique", devise="XOF")
         Pays.objects.create(nom="Burkina Faso", code_iso="BF", continent="afrique", zone_tarifaire=zone)
 
@@ -165,6 +168,10 @@ class DiaporamaAccueilTests(TestCase):
 
 
 class ChargerDiapositivesTests(TestCase):
+    def setUp(self):
+        from applications.noyau.models import DiapositiveAccueil
+        DiapositiveAccueil.objects.all().delete()
+
     def test_la_commande_ajoute_les_images_presentes_et_se_relance_sans_doublon(self):
         import tempfile
         from pathlib import Path
