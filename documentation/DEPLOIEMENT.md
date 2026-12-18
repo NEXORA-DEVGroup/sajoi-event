@@ -49,7 +49,9 @@ EMAIL_USE_TLS=True
 EMAIL_HOST_USER=adresse@exemple.com
 EMAIL_HOST_PASSWORD=le-mot-de-passe-de-la-messagerie
 DEFAULT_FROM_EMAIL=SAJOI Event <adresse@exemple.com>
+URL_DU_SITE=https://exemple.com
 ```
+`URL_DU_SITE` est l'adresse publique du site, sans `/` à la fin : elle sert aux liens des emails (par exemple « confirmez la réception de votre commande »). Sans elle, ces liens pointent vers `127.0.0.1` et ne marchent pas pour le client.
 Pour générer une clé secrète : `python3 -c "import secrets; print(secrets.token_urlsafe(60))"`. Ne partagez jamais ce fichier et ne le mettez pas dans git.
 
 ## 5. Initialiser le site

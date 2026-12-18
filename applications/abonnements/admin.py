@@ -4,6 +4,7 @@ from unfold.admin import ModelAdmin, TabularInline
 
 from .models import (
     Abonnement, Avantage, DroitAvantage, Echeance, EcritureCips, FormuleAbonnement, PalierCips, ReglagesAbonnements,
+    TirageAuSort,
 )
 from .services import marquer_payee
 
@@ -24,7 +25,8 @@ class AvantageInline(TabularInline):
 
 @admin.register(FormuleAbonnement)
 class FormuleAbonnementAdmin(ModelAdmin):
-    list_display = ("nom", "code", "active", "quota_partenaires", "ordre")
+    list_display = ("nom", "code", "active", "quota_partenaires", "personne_supplementaire_possible",
+                    "tirage_au_sort_evenement", "ordre")
     list_editable = ("active", "ordre")
     inlines = [AvantageInline]
 
@@ -102,3 +104,11 @@ class AbonnementAdmin(ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+@admin.register(TirageAuSort)
+class TirageAuSortAdmin(ModelAdmin):
+    list_display = ("annee", "abonnement", "participants", "tire_le", "note")
+    readonly_fields = ("annee", "abonnement", "participants", "tire_le", "par")
+
+    def has_add_permission(self, request):
+        return False  # le tirage se fait depuis l'espace de gestion, pas à la main

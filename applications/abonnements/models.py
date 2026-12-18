@@ -70,6 +70,14 @@ class FormuleAbonnement(models.Model):
     quota_partenaires = models.PositiveSmallIntegerField(
         null=True, blank=True, help_text="Places de lancement du programme partenaire. Vide = illimité."
     )
+    personne_supplementaire_possible = models.BooleanField(
+        "personne supplémentaire possible", default=False,
+        help_text="Coché : à la souscription, l'abonné peut inclure une personne de plus dans sa formule.",
+    )
+    tirage_au_sort_evenement = models.BooleanField(
+        "tirage au sort d'un événement par an", default=False,
+        help_text="Coché : les abonnés actifs de cette formule participent au tirage au sort annuel (un événement couvert).",
+    )
 
     class Meta:
         verbose_name = "formule d'abonnement"
@@ -127,6 +135,7 @@ class Abonnement(models.Model):
     devise = models.CharField(max_length=3)
     montant_echeance = models.DecimalField(max_digits=12, decimal_places=2)
     nom_beneficiaire = models.CharField(max_length=120, blank=True)
+    personne_supplementaire = models.CharField("personne supplémentaire", max_length=120, blank=True)
 
     statut = models.CharField(max_length=20, choices=Statut.choices, default=Statut.EN_ATTENTE)
     date_debut = models.DateField(null=True, blank=True)
@@ -256,3 +265,23 @@ class EcritureCips(models.Model):
 
     def __str__(self):
         return f"{self.abonnement} : {self.get_type_display()} {self.montant:.0f}"
+
+
+class TirageAuSort(models.Model):
+    """Le tirage au sort annuel : un abonné actif voit un de ses événements couvert par SAJOI."""
+
+    annee = models.PositiveSmallIntegerField("année", unique=True)
+    abonnement = models.ForeignKey(Abonnement, on_delete=models.PROTECT, related_name="tirages_gagnes")
+    tire_le = models.DateTimeField(auto_now_add=True)
+    par = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    participants = models.PositiveIntegerField(default=0, help_text="Nombre d'abonnés qui participaient au tirage.")
+    note = models.CharField(max_length=200, blank=True, help_text="Par exemple : l'événement choisi par le gagnant.")
+
+    class Meta:
+        verbose_name = "tirage au sort"
+        verbose_name_plural = "tirages au sort"
+        ordering = ["-annee"]
+
+    def __str__(self):
+        return f"Tirage {self.annee} : {self.abonnement.numero}"
+

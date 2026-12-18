@@ -4,7 +4,8 @@
 {% block contenu %}
 <p class="secondaire" style="margin-top:20px"><a href="{% url 'abonnements:mes_abonnements' %}">Mes abonnements</a></p>
 <h1>Abonnement {{ abonnement.numero }}</h1>
-<p><strong>{{ abonnement.formule.nom }}</strong>, {{ abonnement.get_type_display|lower }}, {{ abonnement.get_rythme_display|lower }}. Surprises livrées en {{ abonnement.pays_service.nom }}.</p>
+<p><strong>{{ abonnement.formule.nom }}</strong>, {{ abonnement.get_type_display|lower }}, {{ abonnement.get_rythme_display|lower }}. Surprises livrées en {{ abonnement.pays_service.nom }}.{% if abonnement.personne_supplementaire %} Personne supplémentaire incluse : {{ abonnement.personne_supplementaire }}.{% endif %}</p>
+{% if tirage %}<div class="avis" style="background:#e8f5e9"><strong>Félicitations !</strong> Vous avez été tiré au sort {{ tirage.annee }} : un de vos événements de l'année sera couvert par SAJOI Event. Notre équipe vous contactera.</div>{% endif %}
 <div class="avis"><strong>{{ abonnement.get_statut_display }}</strong>
   {% if abonnement.date_fin %}<br>Valable du {{ abonnement.date_debut|date:"d/m/Y" }} au {{ abonnement.date_fin|date:"d/m/Y" }}.{% endif %}
   {% if abonnement.statut == "en_attente" %}<br>Pour payer et activer votre abonnement, contactez-nous : {{ ctx.site.telephone_burkina }}{% if ctx.site.telephone_canada %} / {{ ctx.site.telephone_canada }}{% endif %}{% if ctx.site.email_contact %} / {{ ctx.site.email_contact }}{% endif %}.{% endif %}

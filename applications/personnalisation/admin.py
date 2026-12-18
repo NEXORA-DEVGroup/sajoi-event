@@ -46,15 +46,15 @@ marquer_refusee = admin.action(description="Marquer comme refusée")(_statut("re
 
 @admin.register(DemandeDecoration)
 class DemandeDecorationAdmin(ModelAdmin):
-    list_display = ("numero", "nom_client", "type_evenement", "date_evenement", "ville", "statut", "devis_montant", "cree_le")
-    list_filter = ("statut", "type_evenement", "pays")
+    list_display = ("numero", "genre", "nom_client", "type_evenement", "date_evenement", "ville", "statut", "devis_montant", "cree_le")
+    list_filter = ("genre", "statut", "type_evenement", "pays")
     search_fields = ("numero", "nom_client", "telephone", "email")
     date_hierarchy = "cree_le"
     inlines = [PhotoDecorationInline]
     actions = [passer_en_etude, marquer_devis_envoye, marquer_acceptee, marquer_refusee]
     # L'équipe ne modifie que le suivi : statut, montant du devis, note interne.
     readonly_fields = (
-        "numero", "client", "nom_client", "telephone", "email", "type_evenement", "date_evenement",
+        "numero", "genre", "destinataire", "client", "nom_client", "telephone", "email", "type_evenement", "date_evenement",
         "pays", "ville", "adresse_lieu", "devise", "longueur_m", "largeur_m", "hauteur_m",
         "style", "couleurs", "budget_indicatif", "idees", "cree_le", "modifie_le",
     )

@@ -9,6 +9,7 @@ from . import cips
 from .forms import SouscriptionForm
 from applications.paiements.recus import eligible_echeance, numero_recu_echeance, recu_echeance_pdf
 
+from .tirage import tirage_gagne
 from .models import Abonnement, FormuleAbonnement, PalierCips, ReglagesAbonnements
 from .services import creer_droits, prix_abonnement, souscrire
 
@@ -44,7 +45,7 @@ def souscrire_vue(request, code):
     formule = get_object_or_404(FormuleAbonnement, code=code, active=True)
     reglages = ReglagesAbonnements.charger()
     form = SouscriptionForm(
-        request.POST or None, programme_partenaire_actif=reglages.programme_partenaire_actif,
+        request.POST or None, programme_partenaire_actif=reglages.programme_partenaire_actif, formule=formule,
         initial={
             "pays_service": pays_courant(request),
             # Le bloc « Devenir client partenaire » renvoie ici avec ?type=partenaire.
@@ -57,6 +58,7 @@ def souscrire_vue(request, code):
             abonnement = souscrire(
                 client=request.user, formule=formule, type_abonne=d["type_abonne"], rythme=d["rythme"],
                 pays_service=d["pays_service"], nom_beneficiaire=d["nom_beneficiaire"],
+                personne_supplementaire=d.get("personne_supplementaire", ""),
             )
         except ValueError as erreur:
             form.add_error(None, str(erreur))
@@ -79,7 +81,7 @@ def detail(request, numero):
         creer_droits(abonnement)
     droits = {d.avantage_id: d for d in abonnement.droits.all()}
     avantages = [(a, droits.get(a.pk)) for a in abonnement.formule.avantages.all()]
-    contexte = {"abonnement": abonnement, "echeances": [(e, eligible_echeance(e)) for e in abonnement.echeances.all()], "avantages": avantages, "cips": None}
+    contexte = {"abonnement": abonnement, "echeances": [(e, eligible_echeance(e)) for e in abonnement.echeances.all()], "avantages": avantages, "cips": None, "tirage": tirage_gagne(abonnement)}
     if abonnement.type == Abonnement.Type.PARTENAIRE and ReglagesAbonnements.charger().programme_partenaire_actif:
         contexte["cips"] = {
             "points": cips.points(abonnement), "parts": cips.parts_acquises(abonnement),

@@ -1,0 +1,22 @@
+{% extends "tableau_de_bord/base_tableau_de_bord.html" %}
+{% block gestion %}
+<h1>Tirage au sort {{ annee }}</h1>
+<p class="secondaire">Un abonné actif est tiré au sort : un de ses événements de l'année est couvert par SAJOI. Un seul tirage par an. [À CONFIRMER avec le client : formules concernées et date du tirage.]</p>
+<p><strong>{{ participants|length }}</strong> abonné(s) participent (abonnement actif, formule concernée).</p>
+{% if deja %}
+<p class="avis">Le tirage {{ annee }} a déjà été effectué.</p>
+{% elif participants %}
+<form method="post" action="{% url 'gestion:lancer_tirage' %}" onsubmit="return confirm('Lancer le tirage {{ annee }} ? Cette action est définitive.')">{% csrf_token %}<button class="bouton gros" type="submit">Lancer le tirage {{ annee }}</button></form>
+{% endif %}
+<h2 style="font-size:18px;margin-top:24px">Tirages effectués</h2>
+{% for t in tirages %}
+<div class="carte-livraison">
+  <strong>{{ t.annee }}</strong> : {{ t.abonnement.client.get_full_name|default:t.abonnement.client.email }}
+  (<a href="{% url 'gestion:abonnement' t.abonnement.numero %}">{{ t.abonnement.numero }}</a>, {{ t.abonnement.formule.nom }}), sur {{ t.participants }} participant(s), le {{ t.tire_le|date:"d/m/Y" }}.
+  <form method="post" action="{% url 'gestion:note_tirage' t.pk %}" style="margin-top:8px">{% csrf_token %}
+    <input name="note" value="{{ t.note }}" maxlength="200" placeholder="Événement choisi par le gagnant">
+    <button class="bouton" type="submit">Enregistrer</button>
+  </form>
+</div>
+{% empty %}<p class="secondaire">Aucun tirage pour le moment.</p>{% endfor %}
+{% endblock %}

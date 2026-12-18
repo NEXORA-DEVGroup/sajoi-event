@@ -26,6 +26,7 @@
 </table>
 </div>
 <p class="total">Sous-total : {{ total|floatformat:"0g" }} {{ ctx.devise|symbole }}</p>
+{% if offre %}<p class="offre-livraison">{% if offre.atteint %}Livraison offerte pour cette commande.{% else %}Plus que <strong>{{ offre.reste|floatformat:"0g" }} {{ ctx.devise|symbole }}</strong> d'achats pour profiter de la livraison offerte (dès {{ offre.seuil|floatformat:"0g" }} {{ ctx.devise|symbole }}).{% endif %}</p>{% endif %}
 <p class="secondaire">Les frais de livraison éventuels sont ajoutés à l'étape suivante. Prix pour une livraison en {{ ctx.pays.nom }}.</p>
 {% if bloque %}<p class="erreur">Retirez les articles indisponibles pour continuer.</p>
 {% else %}<a class="bouton" href="{% url 'commandes:valider' %}">Passer la commande</a>{% endif %}

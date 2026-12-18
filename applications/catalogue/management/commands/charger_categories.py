@@ -5,7 +5,7 @@ from applications.catalogue.models import Categorie, Produit
 CATEGORIES = [
     ("Pâtisserie", "patisserie", True, 1, "Gâteaux sur mesure, muffins et biscuits personnalisés."),
     ("Décoration", "decoration", True, 2, "Décoration de tout type d'événement, sur demande."),
-    ("Surprise", "surprise", False, 3, "Boutique de cadeaux et de surprises."),
+    ("Surprise", "surprise", True, 3, "Boutique de cadeaux et de surprises, ou une surprise imaginée sur mesure."),
 ]
 
 PRODUITS_PATISSERIE = [

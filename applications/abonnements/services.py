@@ -41,7 +41,8 @@ def _contacts():
 
 
 @transaction.atomic
-def souscrire(*, client, formule, type_abonne, rythme, pays_service, nom_beneficiaire=""):
+def souscrire(*, client, formule, type_abonne, rythme, pays_service, nom_beneficiaire="",
+             personne_supplementaire=""):
     """Enregistre un abonnement en attente du premier paiement, avec ses échéances.
     Lève ValueError avec un message lisible si la souscription est impossible."""
     if not formule.active:
@@ -72,6 +73,7 @@ def souscrire(*, client, formule, type_abonne, rythme, pays_service, nom_benefic
         client=client, formule=formule, type=type_abonne, rythme=rythme,
         pays_service=pays_service, zone_tarifaire=zone, devise=zone.devise,
         montant_echeance=tarif.montant, nom_beneficiaire=nom_beneficiaire,
+        personne_supplementaire=personne_supplementaire if formule.personne_supplementaire_possible else "",
         conditions_acceptees_le=maintenant,
     )
     nombre = 1 if rythme == Abonnement.Rythme.ANNUEL else 12

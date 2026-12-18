@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Réception de la commande {{ commande.numero }} | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<section class="heros">
+  <h1>Votre commande {{ commande.numero }}</h1>
+</section>
+{% if commande.statut != "livree" %}
+<p>Cette commande n'est pas encore marquée comme livrée. Revenez sur ce lien une fois votre commande reçue.</p>
+{% elif resultat == "ok" or commande.reception == "confirmee" %}
+<div class="etat-paiement reussi" role="status"><h2>Merci, réception confirmée !</h2><p>Nous sommes ravis que tout se soit bien passé. À très bientôt chez {{ ctx.site.nom_site }}.</p></div>
+{% elif resultat == "probleme" or commande.reception == "probleme" or commande.reception == "probleme_traite" %}
+<div class="etat-paiement echoue" role="status"><h2>Nous avons bien reçu votre message</h2><p>Notre équipe vous recontacte très vite pour régler le problème. Vous pouvez aussi <a href="{% url 'noyau:contact' %}">nous contacter</a>.</p></div>
+{% else %}
+<p>Votre commande a été livrée{% if commande.ville_livraison %} à {{ commande.ville_livraison.nom }}{% endif %}. L'avez-vous bien reçue ?</p>
+<form method="post" class="ligne-form">
+  {% csrf_token %}
+  <button class="bouton" type="submit" name="reponse" value="ok">J'ai bien reçu ma commande</button>
+</form>
+<h2 style="font-size:18px;margin-top:28px">Un souci ?</h2>
+<form method="post" style="max-width:520px">
+  {% csrf_token %}
+  <div class="champ">
+    <label for="message">Dites-nous ce qui ne va pas (facultatif)</label>
+    <textarea id="message" name="message" rows="3" maxlength="1000"></textarea>
+  </div>
+  <button class="bouton clair" type="submit" name="reponse" value="probleme">Signaler un problème</button>
+</form>
+{% endif %}
+{% endblock %}

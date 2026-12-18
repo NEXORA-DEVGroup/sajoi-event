@@ -32,15 +32,16 @@ class GestionTests(TestCase):
         self.livreur = User.objects.create_user("l@e.com", "l@e.com", "mdp-secret-1", role="livreur")
         self.client_final = User.objects.create_user("c@e.com", "c@e.com", "mdp-secret-1")
 
-    def _statut(self, nouveau):
-        return self.client.post(f"/gestion/commandes/{self.commande.numero}/statut/", {"statut": nouveau})
+    def _statut(self, nouveau, **extra):
+        return self.client.post(f"/gestion/commandes/{self.commande.numero}/statut/", {"statut": nouveau, **extra})
 
     def test_acces_reserve_a_l_equipe(self):
         self.assertEqual(self.client.get("/gestion/").status_code, 302)  # connexion demandée
         self.client.force_login(self.client_final)
         self.assertEqual(self.client.get("/gestion/").status_code, 403)
         self.client.force_login(self.livreur)
-        self.assertEqual(self.client.get("/gestion/").status_code, 200)
+        self.assertRedirects(self.client.get("/gestion/"), "/gestion/livraisons/")  # le livreur va droit à ses livraisons
+        self.assertEqual(self.client.get("/gestion/livraisons/").status_code, 200)
 
     def test_tableau_de_bord_affiche_chiffres_et_stock_faible(self):
         self.client.force_login(self.proprietaire)
@@ -52,9 +53,10 @@ class GestionTests(TestCase):
     def test_patissier_prepare_puis_envoie_en_livraison(self):
         self.client.force_login(self.patissier)
         self._statut("en_preparation")
-        self._statut("en_livraison")
+        self._statut("en_livraison", livreur=self.livreur.pk)
         self.commande.refresh_from_db()
         self.assertEqual(self.commande.statut, "en_livraison")
+        self.assertEqual(self.commande.livreur, self.livreur)
         self.assertEqual(self.commande.historique.filter(par=self.patissier).count(), 2)
 
     def test_patissier_ne_peut_pas_livrer_ni_annuler(self):
@@ -73,6 +75,8 @@ class GestionTests(TestCase):
         self.assertEqual(self.commande.statut, "recue")
         self.commande.changer_statut("en_preparation")
         self.commande.changer_statut("en_livraison")
+        self.commande.livreur = self.livreur
+        self.commande.save()
         self._statut("livree")
         self.commande.refresh_from_db()
         self.assertEqual(self.commande.statut, "livree")

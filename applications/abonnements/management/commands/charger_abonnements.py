@@ -12,7 +12,9 @@ FORMULES = [
         "Gâteau de 4 parts offert",
         "Livraison gratuite du gâteau",
         "Réduction sur les commandes",
+        "Possibilité d'inclure une personne supplémentaire",
         "Priorité de réservation",
+        "Possibilité de couvrir un événement par an, par tirage au sort",
     ]),
     ("confort", "Confort", 2, 10, [
         "Gâteau de 6 parts offert",
@@ -28,13 +30,17 @@ FORMULES = [
         "Coiffure homme ou femme gratuite",
         "Possibilité d'inclure une personne supplémentaire",
         "Priorité de réservation",
-        "Possibilité de couvrir un événement par an",
+        "Possibilité de couvrir un événement par an, par tirage au sort",
         "Invitations VIP et offres spéciales",
         "Accès prioritaire",
         "Accompagnement personnalisé",
         "Participation aux projets SAJOI",
     ]),
 ]
+
+# Formules concernées. [À CONFIRMER avec le client] : modifiable ensuite dans l'administration.
+FORMULES_PERSONNE_SUPPLEMENTAIRE = {"essentielle", "premium"}
+FORMULES_TIRAGE_AU_SORT = {"essentielle", "premium"}
 
 # Prix communiqués par le client : (formule, zone) -> (annuel, mensuel, partenaire par mois)
 PRIX = {
@@ -60,9 +66,13 @@ class Command(BaseCommand):
         ReglagesAbonnements.charger()
         zones = {z.code: z for z in ZoneTarifaire.objects.all()}
         for code, nom, ordre, quota, avantages in FORMULES:
-            formule, _ = FormuleAbonnement.objects.get_or_create(
+            formule, created = FormuleAbonnement.objects.get_or_create(
                 code=code, defaults={"nom": nom, "ordre": ordre, "quota_partenaires": quota}
             )
+            if created:
+                formule.personne_supplementaire_possible = code in FORMULES_PERSONNE_SUPPLEMENTAIRE
+                formule.tirage_au_sort_evenement = code in FORMULES_TIRAGE_AU_SORT
+                formule.save()
             if not formule.avantages.exists():
                 for i, libelle in enumerate(avantages, start=1):
                     Avantage.objects.create(formule=formule, libelle=libelle, ordre=i)

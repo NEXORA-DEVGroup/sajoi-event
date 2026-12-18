@@ -189,3 +189,37 @@ class ChargerDiapositivesTests(TestCase):
                 call_command("charger_diapositives", verbosity=0)
         self.assertEqual(DiapositiveAccueil.objects.count(), 1)
         self.assertEqual(DiapositiveAccueil.objects.get().legende, "Gâteau violet aux roses")
+
+
+class WhatsAppTests(TestCase):
+    def setUp(self):
+        afrique = ZoneTarifaire.objects.create(code="afrique", nom="Afrique", devise="XOF")
+        Pays.objects.create(nom="Burkina Faso", code_iso="BF", continent="afrique", zone_tarifaire=afrique)
+        categorie = Categorie.objects.create(nom="Pâtisserie", slug="patisserie")
+        self.produit = Produit.objects.create(categorie=categorie, nom="Muffins", slug="muffins")
+
+    def _numero(self, valeur):
+        fiche = ParametresSite.charger()
+        fiche.whatsapp = valeur
+        fiche.save()
+
+    def test_sans_numero_aucun_bouton(self):
+        self.assertNotContains(self.client.get("/"), "wa.me")
+        self.assertNotContains(self.client.get("/catalogue/produit/muffins/"), "wa.me")
+
+    def test_le_bouton_flottant_apparait_avec_le_numero_nettoye(self):
+        self._numero("+226 70 00 00 00")
+        r = self.client.get("/")
+        self.assertContains(r, "https://wa.me/22670000000?text=")
+        self.assertContains(r, "whatsapp-flottant")
+
+    def test_la_fiche_produit_prerempli_le_nom_du_modele(self):
+        self._numero("+226 70 00 00 00")
+        r = self.client.get("/catalogue/produit/muffins/")
+        self.assertContains(r, "Commander sur WhatsApp")
+        self.assertContains(r, "Muffins")
+        self.assertContains(r, "wa.me/22670000000?text=Bonjour%2C%20je%20voudrais%20commander%20ce%20mod%C3%A8le%20%3A%20Muffins")
+
+    def test_la_page_contact_affiche_le_numero(self):
+        self._numero("+226 70 00 00 00")
+        self.assertContains(self.client.get("/contact/"), "+226 70 00 00 00")

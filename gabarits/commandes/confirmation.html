@@ -9,6 +9,7 @@
 </section>
 <p class="total">Total : {{ commande.total|floatformat:"0g" }} {{ commande.devise|symbole }}</p>
 <p>Mode de paiement : {{ commande.get_mode_paiement_display }}</p>
+{% if paiement_a_faire %}<p><a class="bouton" href="{% url 'paiements:statut' commande.numero %}">Payer ma commande</a></p>{% endif %}
 {% if recu_disponible %}<p><a class="bouton" href="{% url 'paiements:recu_commande' commande.numero %}">Télécharger mon reçu (PDF)</a></p>{% endif %}
 <p>Livraison : {{ commande.adresse_livraison }}, {{ commande.ville_livraison.nom }}</p>
 {% if commande.email %}<p class="secondaire">Un message de confirmation est envoyé à {{ commande.email }}.</p>{% endif %}

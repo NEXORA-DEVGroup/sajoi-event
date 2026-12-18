@@ -9,10 +9,26 @@ class ZoneTarifaire(models.Model):
     code = models.SlugField(max_length=30, unique=True)
     nom = models.CharField(max_length=80)
     devise = models.CharField(max_length=3, help_text="Code de la devise : XOF, CAD...")
+    seuil_livraison_gratuite = models.DecimalField(
+        "seuil de livraison offerte",
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+        help_text="Montant d'achats (hors livraison) à partir duquel la livraison est offerte, dans la devise de la zone. Laissez vide pour ne pas offrir la livraison.",
+    )
 
     class Meta:
         verbose_name = "zone tarifaire"
         verbose_name_plural = "zones tarifaires"
+
+    def offre_livraison(self, sous_total):
+        """Où en est le panier par rapport au seuil de livraison offerte (None si la zone n'en a pas)."""
+        if not self.seuil_livraison_gratuite:
+            return None
+        reste = self.seuil_livraison_gratuite - sous_total
+        return {"seuil": self.seuil_livraison_gratuite, "atteint": reste <= 0, "reste": max(reste, 0)}
 
     def __str__(self):
         return f"{self.nom} ({self.devise})"
@@ -116,6 +132,12 @@ class ParametresSite(models.Model):
     telephone_burkina = models.CharField(max_length=40, blank=True)
     telephone_canada = models.CharField(max_length=40, blank=True)
     email_contact = models.EmailField(blank=True)
+    whatsapp = models.CharField(
+        "numéro WhatsApp",
+        max_length=30,
+        blank=True,
+        help_text="Au format international, par exemple +226 70 00 00 00. Laissez vide pour masquer le bouton WhatsApp.",
+    )
 
     # Informations légales (affichées dans les mentions légales et les conditions de vente)
     raison_sociale = models.CharField(max_length=120, blank=True)
@@ -132,6 +154,11 @@ class ParametresSite(models.Model):
     def save(self, *args, **kwargs):
         self.pk = 1  # une seule fiche
         super().save(*args, **kwargs)
+
+    @property
+    def whatsapp_chiffres(self):
+        """Le numéro WhatsApp réduit aux chiffres, comme l'attend le lien wa.me."""
+        return "".join(c for c in self.whatsapp if c.isdigit())
 
     @classmethod
     def charger(cls):

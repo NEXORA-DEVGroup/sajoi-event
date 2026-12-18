@@ -8,7 +8,7 @@ from .models import DiapositiveAccueil, ParametresSite, Pays, SecteurLivraison, 
 
 @admin.register(ZoneTarifaire)
 class ZoneTarifaireAdmin(ModelAdmin):
-    list_display = ("nom", "code", "devise")
+    list_display = ("nom", "code", "devise", "seuil_livraison_gratuite")
 
 
 @admin.register(Pays)

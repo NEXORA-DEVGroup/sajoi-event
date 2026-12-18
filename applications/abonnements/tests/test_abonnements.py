@@ -48,7 +48,7 @@ class AbonnementsTests(TestCase):
 
     def test_la_commande_de_chargement_ne_cree_pas_de_doublons(self):
         call_command("charger_abonnements", verbosity=0)
-        self.assertEqual(FormuleAbonnement.objects.get(code="essentielle").avantages.count(), 4)
+        self.assertEqual(FormuleAbonnement.objects.get(code="essentielle").avantages.count(), 6)
 
     # --- souscription ---
     def test_annuel_une_echeance_mensuel_douze(self):

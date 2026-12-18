@@ -5,7 +5,7 @@
   <h1>Merci, votre demande est reçue</h1>
   <p>Numéro de demande : <strong>{{ demande.numero }}</strong>. Notre équipe vous répond avec un devis.</p>
 </section>
-<p>{{ demande.get_type_evenement_display }} le {{ demande.date_evenement|date:"d/m/Y" }} à {{ demande.ville.nom }}.</p>
+<p>{% if demande.genre == "surprise" %}Surprise sur mesure{% if demande.destinataire %} pour {{ demande.destinataire }}{% endif %} ({{ demande.get_type_evenement_display|lower }}), à livrer le {{ demande.date_evenement|date:"d/m/Y" }} à {{ demande.ville.nom }}.{% else %}{{ demande.get_type_evenement_display }} le {{ demande.date_evenement|date:"d/m/Y" }} à {{ demande.ville.nom }}.{% endif %}</p>
 {% if demande.email %}<p class="secondaire">Un message de confirmation est envoyé à {{ demande.email }}.</p>{% endif %}
 <a class="bouton" href="{% url 'noyau:accueil' %}">Retour à l'accueil</a>
 {% endblock %}

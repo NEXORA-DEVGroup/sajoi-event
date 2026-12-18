@@ -5,13 +5,28 @@
   <td>{{ ligne.commande.get_statut_display }}</td>
   <td>{{ ligne.commande.total|floatformat:"0g" }} {{ ligne.commande.devise|symbole }}</td>
   <td>{{ ligne.commande.ville_livraison.nom }}</td>
+  <td>{% if ligne.commande.livreur %}{{ ligne.commande.livreur.get_full_name|default:ligne.commande.livreur.username }}{% else %}-{% endif %}</td>
+  <td>{% if ligne.commande.reception == "confirmee" %}<span class="pastille ok">Confirmée</span>{% elif ligne.commande.reception == "probleme" %}<span class="pastille alerte" title="{{ ligne.commande.probleme_message }}">Problème</span>{% elif ligne.commande.reception == "probleme_traite" %}<span class="pastille">Traité</span>{% elif ligne.commande.statut == "livree" %}<span class="secondaire">Attendue</span>{% else %}-{% endif %}</td>
   <td>
     <div class="actions">
       {% if ligne.suivante %}
       <form method="post" action="{% url 'gestion:statut' ligne.commande.numero %}">{% csrf_token %}
         <input type="hidden" name="statut" value="{{ ligne.suivante.code }}">
         <input type="hidden" name="retour" value="{{ request.get_full_path }}">
+        {% if ligne.suivante.code == "en_livraison" and livreurs %}
+        <label class="invisible" for="livreur-{{ ligne.commande.numero }}">Livreur</label>
+        <select id="livreur-{{ ligne.commande.numero }}" name="livreur" required>
+          <option value="">Choisir le livreur</option>
+          {% for l in livreurs %}<option value="{{ l.pk }}"{% if l.pk == ligne.commande.livreur_id %} selected{% endif %}>{{ l.get_full_name|default:l.username }}</option>{% endfor %}
+        </select>
+        {% endif %}
         <button class="bouton petit" type="submit">{{ ligne.suivante.libelle }}</button>
+      </form>
+      {% endif %}
+      {% if ligne.commande.reception == "probleme" and user.is_superuser or ligne.commande.reception == "probleme" and user.role == "proprietaire" %}
+      <form method="post" action="{% url 'gestion:probleme_traite' ligne.commande.numero %}">{% csrf_token %}
+        <input type="hidden" name="retour" value="{{ request.get_full_path }}">
+        <button class="bouton petit clair" type="submit">Problème traité</button>
       </form>
       {% endif %}
       {% if ligne.annulable %}

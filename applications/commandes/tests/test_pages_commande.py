@@ -97,3 +97,45 @@ class PanierEtCommandeTests(TestCase):
         self.assertContains(self.client.get("/panier/"), "35")  # 20 x 1500 + 5000 = 35 000
         self.client.post("/commande/", self._donnees())
         self.assertEqual(Commande.objects.get().total, Decimal("35000"))
+
+
+class LivraisonOfferteTests(TestCase):
+    """Réutilise la même mise en place : zone Afrique, un vélo à 85 000 F, une livraison à 2 000 F."""
+
+    def setUp(self):
+        PanierEtCommandeTests.setUp(self)
+        art = ArticleTarifaire.objects.create(code="livraison", nom="Livraison")
+        Tarif.objects.create(article=art, zone=self.afrique, montant=Decimal("2000"), date_effet=date(2026, 1, 1))
+
+    _ajouter = PanierEtCommandeTests._ajouter
+    _donnees = PanierEtCommandeTests._donnees
+
+    def _seuil(self, valeur):
+        self.afrique.seuil_livraison_gratuite = valeur
+        self.afrique.save()
+
+    def test_sans_seuil_la_livraison_reste_payante(self):
+        self._ajouter(2)
+        self.client.post("/commande/", self._donnees())
+        c = Commande.objects.get()
+        self.assertEqual(c.frais_livraison, Decimal("2000"))
+        self.assertEqual(c.total, Decimal("172000"))
+        self.assertNotContains(self.client.get("/panier/"), "livraison offerte")
+
+    def test_sous_le_seuil_le_panier_indique_ce_qui_manque(self):
+        self._seuil(Decimal("100000"))
+        self._ajouter(1)
+        r = self.client.get("/panier/")
+        self.assertContains(r, "Plus que")
+        self.assertContains(r, "15")  # 100 000 - 85 000
+        self.client.post("/commande/", self._donnees())
+        self.assertEqual(Commande.objects.get().frais_livraison, Decimal("2000"))
+
+    def test_au_seuil_la_livraison_est_offerte(self):
+        self._seuil(Decimal("100000"))
+        self._ajouter(2)
+        self.assertContains(self.client.get("/panier/"), "Livraison offerte pour cette commande")
+        self.client.post("/commande/", self._donnees())
+        c = Commande.objects.get()
+        self.assertEqual(c.frais_livraison, Decimal("0"))
+        self.assertEqual(c.total, Decimal("170000"))

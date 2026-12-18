@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Paiement de la commande {{ commande.numero }} | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<section class="heros">
+  <h1>Paiement de votre commande</h1>
+  <p>Commande <strong>{{ commande.numero }}</strong> : <strong>{{ commande.total|floatformat:"0g" }} {{ commande.devise|symbole }}</strong></p>
+</section>
+{% if messages %}{% for m in messages %}<p class="erreur" role="alert">{{ m }}</p>{% endfor %}{% endif %}
+
+{% if reussi %}
+<div class="etat-paiement reussi" role="status">
+  <h2>Paiement reçu, merci !</h2>
+  <p>Votre commande est confirmée.{% if commande.email %} Un message vous est envoyé à {{ commande.email }}.{% endif %}</p>
+</div>
+{% if recu_disponible %}<p><a class="bouton" href="{% url 'paiements:recu_commande' commande.numero %}">Télécharger mon reçu (PDF)</a></p>{% endif %}
+<p><a class="bouton" href="{% url 'commandes:suivi' %}">Suivre ma commande</a></p>
+
+{% elif commande.mode_paiement == "livraison" %}
+<div class="etat-paiement" role="status">
+  <h2>Paiement à la livraison</h2>
+  <p>Vous réglerez {{ commande.total|floatformat:"0g" }} {{ commande.devise|symbole }} au livreur.</p>
+</div>
+<p><a class="bouton" href="{% url 'commandes:suivi' %}">Suivre ma commande</a></p>
+
+{% else %}
+<div class="etat-paiement {% if paiement.statut == 'echoue' %}echoue{% endif %}" role="status">
+  {% if paiement.statut == "echoue" %}
+  <h2>Le paiement n'a pas abouti</h2>
+  <p>Aucun montant n'a été débité. Vous pouvez réessayer, avec le même moyen de paiement ou un autre.</p>
+  {% else %}
+  <h2>Paiement en attente</h2>
+  <p>Nous n'avons pas encore reçu la confirmation de votre paiement. Si vous venez de payer, patientez un instant puis actualisez cette page. Sinon, vous pouvez reprendre le paiement.</p>
+  {% endif %}
+</div>
+{% if commande.statut != "annulee" %}
+  {% if modes %}
+  <form method="post" action="{% url 'paiements:reessayer' commande.numero %}" class="ligne-form">
+    {% csrf_token %}
+    <label for="mode_paiement">Payer avec</label>
+    <select id="mode_paiement" name="mode_paiement">
+      {% for m in modes %}<option value="{{ m.code }}"{% if m.code == commande.mode_paiement %} selected{% endif %}>{{ m.get_code_display }}</option>{% endfor %}
+    </select>
+    <button class="bouton" type="submit">{% if paiement.statut == "echoue" %}Réessayer le paiement{% else %}Reprendre le paiement{% endif %}</button>
+  </form>
+  {% else %}
+  <p class="erreur">Le paiement en ligne n'est pas disponible pour le moment. <a href="{% url 'noyau:contact' %}">Contactez-nous</a> pour régler votre commande.</p>
+  {% endif %}
+{% endif %}
+<p><a href="{% url 'commandes:suivi' %}">Suivre ma commande</a></p>
+{% endif %}
+{% endblock %}

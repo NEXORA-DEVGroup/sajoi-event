@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load contexte_site %}
 {% block titre %}Contact | {{ ctx.site.nom_site }}{% endblock %}
 {% block description %}Contactez {{ ctx.site.nom_site }} : téléphone au Burkina Faso et au Canada, e-mail et adresse.{% endblock %}
 {% block contenu %}
@@ -7,6 +8,7 @@
   <section class="carte" style="padding:20px">
     <p><strong>Burkina Faso</strong><br>{% if ctx.site.telephone_burkina %}<a href="tel:{{ ctx.site.telephone_burkina|cut:' ' }}">{{ ctx.site.telephone_burkina }}</a>{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
     <p><strong>Canada</strong><br>{% if ctx.site.telephone_canada %}<a href="tel:{{ ctx.site.telephone_canada|cut:' ' }}">{{ ctx.site.telephone_canada }}</a>{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
+    {% if ctx.site.whatsapp_chiffres %}<p><strong>WhatsApp</strong><br><a href="{% lien_whatsapp 'Bonjour, j’ai une question.' %}" target="_blank" rel="noopener">{{ ctx.site.whatsapp }}</a></p>{% endif %}
     <p><strong>E-mail</strong><br>{% if ctx.site.email_contact %}<a href="mailto:{{ ctx.site.email_contact }}">{{ ctx.site.email_contact }}</a>{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
     <p><strong>Adresse</strong><br>{% if ctx.site.adresse %}{{ ctx.site.adresse }}{% else %}<span class="a-completer">[À COMPLÉTER]</span>{% endif %}</p>
     <p><strong>Horaires</strong><br><span class="a-completer">[À COMPLÉTER]</span></p>

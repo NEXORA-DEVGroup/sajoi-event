@@ -100,7 +100,8 @@ class DemandeDecorationForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["ville"].queryset = Ville.objects.filter(pays=pays, active=True)
         self.fields["ville"].empty_label = None
-        self.fields["style"].required = False
+        if "style" in self.fields:
+            self.fields["style"].required = False
         devise = pays.zone_tarifaire.devise
         self.fields["budget_indicatif"].label = f"Budget indicatif ({devise})"
 
@@ -118,3 +119,26 @@ class DemandeDecorationForm(forms.ModelForm):
             if photo.size > TAILLE_MAX_MODELE:
                 raise forms.ValidationError("Une photo est trop lourde (5 Mo maximum).")
         return photos
+
+
+class DemandeSurpriseForm(DemandeDecorationForm):
+    """Une surprise sur mesure : pour qui, quelle occasion, où et quand la livrer, et ce dont le client rêve."""
+
+    photos = MultipleImageField(label=f"Photos d'inspiration (jusqu'à {MAX_PHOTOS})", required=False)
+
+    class Meta(DemandeDecorationForm.Meta):
+        fields = [
+            "nom_client", "telephone", "email", "destinataire", "type_evenement", "date_evenement", "ville",
+            "adresse_lieu", "couleurs", "budget_indicatif", "idees",
+        ]
+        labels = {
+            **DemandeDecorationForm.Meta.labels,
+            "destinataire": "Pour qui est la surprise ? (prénom)",
+            "type_evenement": "Occasion",
+            "date_evenement": "Date de livraison souhaitée",
+            "adresse_lieu": "Adresse de livraison",
+            "couleurs": "Couleurs ou thème préférés",
+            "idees": "Décrivez la surprise que vous imaginez",
+        }
+        widgets = {**DemandeDecorationForm.Meta.widgets, "destinataire": forms.TextInput()}
+

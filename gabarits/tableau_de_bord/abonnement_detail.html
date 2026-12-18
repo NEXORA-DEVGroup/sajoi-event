@@ -5,7 +5,7 @@
 <h1>Abonnement {{ abonnement.numero }}</h1>
 <p><strong>{{ abonnement.formule.nom }}</strong>, {{ abonnement.get_type_display|lower }}, {{ abonnement.get_rythme_display|lower }}.</p>
 <p>Client : {{ abonnement.client.get_full_name|default:abonnement.client.email }} ({{ abonnement.client.email }}{% if abonnement.client.telephone %}, {{ abonnement.client.telephone }}{% endif %})</p>
-<p>Surprises livrées en {{ abonnement.pays_service.nom }}{% if abonnement.nom_beneficiaire %} pour {{ abonnement.nom_beneficiaire }}{% endif %}.</p>
+<p>Surprises livrées en {{ abonnement.pays_service.nom }}{% if abonnement.nom_beneficiaire %} pour {{ abonnement.nom_beneficiaire }}{% endif %}.{% if abonnement.personne_supplementaire %} Personne supplémentaire : {{ abonnement.personne_supplementaire }}.{% endif %}</p>
 <div class="avis"><strong>{{ abonnement.get_statut_display }}</strong>
   {% if abonnement.date_fin %}<br>Valable du {{ abonnement.date_debut|date:"d/m/Y" }} au {{ abonnement.date_fin|date:"d/m/Y" }}.{% endif %}
 </div>

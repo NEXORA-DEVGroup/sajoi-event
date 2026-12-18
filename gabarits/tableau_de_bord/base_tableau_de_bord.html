@@ -4,13 +4,19 @@
 {% block contenu %}
 <div class="gestion">
   <nav aria-label="Gestion">
+    {% if user.role == "livreur" and not user.is_superuser %}
+    <a href="{% url 'gestion:livraisons' %}">Mes livraisons</a>
+    {% else %}
     <a href="{% url 'gestion:accueil' %}">Tableau de bord</a>
     <a href="{% url 'gestion:commandes' %}">Commandes</a>
+    <a href="{% url 'gestion:livraisons' %}">Mes livraisons</a>
+    {% endif %}
     {% if user.is_superuser or user.role == "proprietaire" or user.role == "patissier" %}
-    <a href="{% url 'gestion:decorations' %}">Demandes de décoration</a>
+    <a href="{% url 'gestion:decorations' %}">Demandes sur mesure</a>
     {% endif %}
     {% if user.is_superuser or user.role == "proprietaire" %}
     <a href="{% url 'gestion:abonnements' %}">Abonnements</a>
+    <a href="{% url 'gestion:tirage' %}">Tirage au sort</a>
     <a href="/admin/catalogue/produit/">Produits</a>
     <a href="/admin/personnalisation/optiongateau/">Options des gâteaux</a>
     <a href="/admin/tarifs/articletarifaire/">Prix</a>

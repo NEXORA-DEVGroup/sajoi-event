@@ -12,4 +12,5 @@ urlpatterns = [
     path("commande/", views.valider, name="valider"),
     path("commande/confirmation/<str:numero>/", views.confirmation, name="confirmation"),
     path("suivi/", views.suivi, name="suivi"),
+    path("commande/reception/<str:jeton>/", views.reception, name="reception"),
 ]

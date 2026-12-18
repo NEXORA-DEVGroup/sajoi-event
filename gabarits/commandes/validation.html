@@ -21,6 +21,7 @@
     <h2 style="font-size:18px">Récapitulatif</h2>
     {% for l in lignes %}<p>{{ l.libelle }} x {{ l.quantite }} : <strong>{{ l.montant|floatformat:"0g" }} {{ ctx.devise|symbole }}</strong></p>{% endfor %}
     <p class="total">Sous-total : {{ total|floatformat:"0g" }} {{ ctx.devise|symbole }}</p>
+    {% if offre %}<p class="offre-livraison">{% if offre.atteint %}Livraison offerte pour cette commande.{% else %}Plus que <strong>{{ offre.reste|floatformat:"0g" }} {{ ctx.devise|symbole }}</strong> d'achats pour profiter de la livraison offerte (dès {{ offre.seuil|floatformat:"0g" }} {{ ctx.devise|symbole }}).{% endif %}</p>{% endif %}
     <p class="secondaire">Livraison en {{ ctx.pays.nom }}. Les frais de livraison dépendent du quartier choisi et sont ajoutés au total final.</p>
   </aside>
 </div>

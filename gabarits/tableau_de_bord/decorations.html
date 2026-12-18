@@ -1,18 +1,19 @@
 {% extends "tableau_de_bord/base_tableau_de_bord.html" %}
 {% block gestion %}
-<h1>Demandes de décoration</h1>
+<h1>Demandes sur mesure</h1>
 <p class="menu" style="margin-bottom:12px">
   <a href="{% url 'gestion:decorations' %}">Toutes</a>
+  {% for code, nom in genres %}<a href="?genre={{ code }}"{% if code == genre %} style="background:var(--teinte);font-weight:700"{% endif %}>{{ nom }}</a>{% endfor %}
   {% for code, nom in statuts %}<a href="?statut={{ code }}"{% if code == statut %} style="background:var(--teinte);font-weight:700"{% endif %}>{{ nom }}</a>{% endfor %}
 </p>
 {% if page %}
 <div class="table-defile">
 <table class="tableau">
-  <thead><tr><th>N°</th><th>Client</th><th>Événement</th><th>Date</th><th>Ville</th><th>Statut</th><th></th></tr></thead>
+  <thead><tr><th>N°</th><th>Type</th><th>Client</th><th>Occasion</th><th>Date</th><th>Ville</th><th>Statut</th><th></th></tr></thead>
   <tbody>
   {% for d in page %}
   <tr>
-    <td>{{ d.numero }}</td><td>{{ d.nom_client }}</td><td>{{ d.get_type_evenement_display }}</td>
+    <td>{{ d.numero }}</td><td>{{ d.get_genre_display }}</td><td>{{ d.nom_client }}</td><td>{{ d.get_type_evenement_display }}</td>
     <td>{{ d.date_evenement|date:"d/m/Y" }}</td><td>{{ d.ville.nom }}</td><td>{{ d.get_statut_display }}</td>
     <td><a class="bouton petit" href="{% url 'gestion:decoration' d.numero %}">Ouvrir</a></td>
   </tr>

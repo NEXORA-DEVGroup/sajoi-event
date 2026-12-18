@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load contexte_site %}
+{% block titre %}Paiement de test | {{ ctx.site.nom_site }}{% endblock %}
+{% block contenu %}
+<section class="heros">
+  <h1>Paiement de test</h1>
+  <p class="erreur" role="note">Simulation pour le développement : aucun argent réel n'est utilisé. Cette page n'existe pas sur le site en ligne.</p>
+  <p>Commande <strong>{{ commande.numero }}</strong> : <strong>{{ paiement.montant|floatformat:"0g" }} {{ paiement.devise|symbole }}</strong> ({{ paiement.get_mode_display }})</p>
+</section>
+{% if paiement.statut == "en_attente" %}
+<form method="post" class="ligne-form">
+  {% csrf_token %}
+  <button class="bouton" type="submit" name="resultat" value="reussi">Simuler un paiement réussi</button>
+  <button class="bouton clair" type="submit" name="resultat" value="echoue">Simuler un échec</button>
+</form>
+{% else %}
+<p>Ce paiement est déjà « {{ paiement.get_statut_display }} ». <a href="{% url 'paiements:statut' commande.numero %}">Voir la commande</a></p>
+{% endif %}
+{% endblock %}

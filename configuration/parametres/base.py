@@ -107,6 +107,16 @@ MEDIA_ROOT = BASE_DIR / "medias"
 # Devise par défaut (XOF = FCFA). Les prix par pays viendront de l'application tarifs.
 DEFAULT_CURRENCY = env("DEFAULT_CURRENCY", default="XOF")
 
+# Adresse publique du site, utilisée dans les liens des emails (confirmation de réception...). En production : https://votre-domaine
+URL_DU_SITE = env("URL_DU_SITE", default="http://127.0.0.1:8000")
+
+# Prestataire de paiement en ligne de chaque zone (vide = pas de paiement en ligne pour cette zone).
+# Valeurs possibles : "test" (simulation, uniquement en développement) ; les vrais prestataires viendront s'y ajouter.
+PAIEMENTS_FOURNISSEURS = {
+    "afrique": env("PAIEMENT_FOURNISSEUR_AFRIQUE", default=""),
+    "international": env("PAIEMENT_FOURNISSEUR_INTERNATIONAL", default=""),
+}
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 

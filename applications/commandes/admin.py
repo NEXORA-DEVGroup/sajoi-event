@@ -67,14 +67,14 @@ def annuler(modeladmin, request, queryset):
 @admin.register(Commande)
 class CommandeAdmin(ModelAdmin):
     list_display = ("numero", "nom_client", "statut", "total", "devise", "pays_livraison", "mode_paiement", "cree_le")
-    list_filter = ("statut", "zone_tarifaire", "mode_paiement", "pays_livraison")
+    list_filter = ("statut", "reception", "livreur", "zone_tarifaire", "mode_paiement", "pays_livraison")
     search_fields = ("numero", "nom_client", "telephone", "email")
     date_hierarchy = "cree_le"
     inlines = [LigneCommandeInline, HistoriqueStatutInline]
     actions = [passer_en_preparation, passer_en_livraison, passer_livree, annuler]
     readonly_fields = (
         "numero", "client", "zone_tarifaire", "devise", "statut", "secteur_livraison", "secteur_nom",
-        "frais_livraison", "total", "cree_le", "modifie_le",
+        "frais_livraison", "total", "reception", "reception_le", "probleme_message", "cree_le", "modifie_le",
     )
 
     def has_add_permission(self, request):

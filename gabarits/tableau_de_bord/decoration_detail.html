@@ -1,16 +1,16 @@
 {% extends "tableau_de_bord/base_tableau_de_bord.html" %}
 {% block gestion %}
-<p class="secondaire"><a href="{% url 'gestion:decorations' %}">Demandes de décoration</a></p>
-<h1>Demande {{ demande.numero }}</h1>
+<p class="secondaire"><a href="{% url 'gestion:decorations' %}">Demandes sur mesure</a></p>
+<h1>Demande {{ demande.numero }} <span class="pastille">{{ demande.get_genre_display }}</span></h1>
 <div class="deux-colonnes">
   <div>
     <h2 style="font-size:18px">Le client</h2>
     <p>{{ demande.nom_client }}<br>{{ demande.telephone }}{% if demande.email %}<br>{{ demande.email }}{% endif %}</p>
-    <h2 style="font-size:18px">L'événement</h2>
-    <p>{{ demande.get_type_evenement_display }} le {{ demande.date_evenement|date:"d/m/Y" }}<br>
+    <h2 style="font-size:18px">{% if demande.genre == "surprise" %}La surprise{% else %}L'événement{% endif %}</h2>
+    <p>{% if demande.destinataire %}Pour : <strong>{{ demande.destinataire }}</strong><br>{% endif %}{{ demande.get_type_evenement_display }} le {{ demande.date_evenement|date:"d/m/Y" }}<br>
     {{ demande.ville.nom }}, {{ demande.pays.nom }}<br>{{ demande.adresse_lieu }}</p>
-    <h2 style="font-size:18px">L'espace</h2>
-    <p>{% if demande.longueur_m %}{{ demande.longueur_m }} m x {{ demande.largeur_m }} m{% if demande.hauteur_m %} x {{ demande.hauteur_m }} m{% endif %}{% else %}Mesures non indiquées{% endif %}</p>
+    {% if demande.genre != "surprise" %}<h2 style="font-size:18px">L'espace</h2>
+    <p>{% if demande.longueur_m %}{{ demande.longueur_m }} m x {{ demande.largeur_m }} m{% if demande.hauteur_m %} x {{ demande.hauteur_m }} m{% endif %}{% else %}Mesures non indiquées{% endif %}</p>{% endif %}
     <h2 style="font-size:18px">Souhaits</h2>
     <p>{% if demande.style %}Style : {{ demande.get_style_display }}<br>{% endif %}{% if demande.couleurs %}Couleurs : {{ demande.couleurs }}<br>{% endif %}{% if demande.budget_indicatif %}Budget indicatif : {{ demande.budget_indicatif|floatformat:"0g" }} {{ demande.devise }}<br>{% endif %}{{ demande.idees|linebreaksbr }}</p>
     {% if photos %}

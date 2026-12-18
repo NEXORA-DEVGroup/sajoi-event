@@ -1,0 +1,29 @@
+{% extends "tableau_de_bord/base_tableau_de_bord.html" %}
+{% load contexte_site %}
+{% block gestion %}
+<h1>Mes livraisons</h1>
+{% if en_cours %}
+<div class="livraisons">
+{% for l in en_cours %}
+  <article class="carte-livraison">
+    <header><strong>{{ l.commande.numero }}</strong> <span class="secondaire">{{ l.commande.ville_livraison.nom }}{% if l.commande.secteur_nom %}, {{ l.commande.secteur_nom }}{% endif %}</span></header>
+    <p><strong>{{ l.commande.nom_client }}</strong>{% if l.commande.telephone %} : <a href="tel:{{ l.commande.telephone|cut:' ' }}">{{ l.commande.telephone }}</a>{% endif %}</p>
+    <p>{{ l.commande.adresse_livraison }}</p>
+    {% if l.commande.note %}<p class="secondaire">Précisions : {{ l.commande.note }}</p>{% endif %}
+    <p>{% for ligne in l.commande.lignes.all %}{{ ligne.libelle }} x {{ ligne.quantite }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    {% if l.a_encaisser %}<p class="a-encaisser">À encaisser : <strong>{{ l.commande.total|floatformat:"0g" }} {{ l.commande.devise|symbole }}</strong></p>
+    {% else %}<p class="secondaire">Déjà payée en ligne : rien à encaisser.</p>{% endif %}
+    <form method="post" action="{% url 'gestion:statut' l.commande.numero %}">{% csrf_token %}
+      <input type="hidden" name="statut" value="livree">
+      <input type="hidden" name="retour" value="{% url 'gestion:livraisons' %}">
+      <button class="bouton gros" type="submit">Commande livrée avec succès</button>
+    </form>
+  </article>
+{% endfor %}
+</div>
+{% else %}<p class="secondaire">Aucune livraison en cours pour vous.</p>{% endif %}
+{% if recentes %}
+<h2 style="font-size:18px;margin-top:28px">Dernières livraisons faites</h2>
+<ul class="secondaire">{% for c in recentes %}<li>{{ c.numero }} : {{ c.nom_client }}, {{ c.ville_livraison.nom }} ({{ c.modifie_le|date:"d/m/Y à H\hi" }})</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

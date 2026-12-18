@@ -38,6 +38,7 @@
     <p class="secondaire" style="margin-top:16px">Le prix de ce modèle est confirmé avant la commande.</p>
     <p><a class="bouton" href="{% url 'noyau:contact' %}?produit={{ produit.slug }}">Commander ce modèle</a></p>
     {% endif %}
+    {% if ctx.site.whatsapp_chiffres %}<p><a class="bouton secondaire-bouton" href="{% lien_whatsapp 'Bonjour, je voudrais commander ce modèle : '|add:produit.nom page=True %}" target="_blank" rel="noopener">Commander sur WhatsApp</a></p>{% endif %}
   </div>
 </div>
 {% endblock %}

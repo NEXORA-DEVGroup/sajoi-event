@@ -8,8 +8,17 @@
 <p><strong>Cette commande a été annulée.</strong> Contactez-nous pour toute question.</p>
 {% else %}
 <ol class="etapes">
-  {% for e in etapes %}<li class="{{ e.etat }}"><strong>{{ e.nom }}</strong><span class="secondaire">{{ e.texte }}</span></li>{% endfor %}
+  {% for e in etapes %}<li class="{{ e.etat }}"><strong>{{ e.nom }}</strong><span class="secondaire">{{ e.texte }}</span>{% if e.date %}<span class="secondaire">{{ e.date|date:"d/m/Y à H\hi" }}</span>{% endif %}</li>{% endfor %}
 </ol>
+{% endif %}
+{% if commande.statut == "livree" %}
+<div class="etat-paiement reussi" role="status">
+  <h2>Votre commande a été livrée{% if date_livraison %} le {{ date_livraison|date:"d/m/Y" }}{% endif %}</h2>
+  <p>Merci de votre confiance ! Un souci avec votre commande ? <a href="{% url 'noyau:contact' %}">Contactez-nous</a>.</p>
+  {% if lien_reception %}<p>Vous avez bien reçu votre commande ? <a class="bouton clair" href="{{ lien_reception }}">Confirmer la réception</a></p>
+  {% elif commande.reception == "confirmee" %}<p><strong>Réception confirmée, merci !</strong></p>{% endif %}
+  <p><a class="bouton" href="{% url 'noyau:accueil' %}">Commander à nouveau</a></p>
+</div>
 {% endif %}
 <h3>Détails</h3>
 {% for l in commande.lignes.all %}<p>{{ l.libelle }} x {{ l.quantite }} : {{ l.montant|floatformat:"0g" }} {{ commande.devise|symbole }}</p>{% endfor %}

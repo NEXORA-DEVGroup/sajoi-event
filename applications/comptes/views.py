@@ -6,7 +6,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from applications.commandes.models import Commande
-from applications.commandes.suivi import etapes_suivi
+from applications.commandes.reception import chemin as chemin_reception, peut_repondre
+from applications.commandes.suivi import date_livraison, etapes_suivi
 
 from .forms import ConnexionForm, InscriptionForm, ProfilForm
 from .services import confirmer_email, envoyer_confirmation
@@ -62,4 +63,7 @@ def mes_commandes(request):
 @login_required
 def detail_commande(request, numero):
     commande = get_object_or_404(Commande, numero=numero, client=request.user)
-    return render(request, "comptes/detail_commande.html", {"commande": commande, "etapes": etapes_suivi(commande)})
+    return render(request, "comptes/detail_commande.html", {
+        "commande": commande, "etapes": etapes_suivi(commande), "date_livraison": date_livraison(commande),
+        "lien_reception": chemin_reception(commande) if peut_repondre(commande) else "",
+    })

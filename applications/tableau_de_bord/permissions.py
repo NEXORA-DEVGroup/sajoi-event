@@ -37,6 +37,15 @@ def peut_passer_a(user, nouveau):
     return nouveau in ETAPES_PAR_ROLE.get(user.role, set())
 
 
+def peut_livrer(user, commande):
+    """Un livreur ne confirme que ses propres livraisons ; le propriétaire peut confirmer n'importe laquelle."""
+    if not peut_passer_a(user, "livree"):
+        return False
+    if user.is_superuser or user.role != "livreur":
+        return True
+    return commande.livreur_id == user.id
+
+
 # --- Droits par domaine ---
 ROLES_ABONNEMENTS = {"proprietaire"}  # paiements et abonnés : le propriétaire seulement
 ROLES_DECORATIONS = {"proprietaire", "patissier"}

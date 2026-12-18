@@ -36,11 +36,17 @@ class OptionGateau(models.Model):
 
 
 class DemandeDecoration(models.Model):
-    """Une demande de décoration : le client décrit son espace, l'équipe répond par un devis."""
+    """Une demande sur mesure : décoration d'un espace ou surprise. Le client décrit son projet, l'équipe répond par un devis."""
+
+    class Genre(models.TextChoices):
+        DECORATION = "decoration", "Décoration"
+        SURPRISE = "surprise", "Surprise"
 
     class TypeEvenement(models.TextChoices):
         MARIAGE = "mariage", "Mariage"
         ANNIVERSAIRE = "anniversaire", "Anniversaire"
+        SAINT_VALENTIN = "saint_valentin", "Saint-Valentin"
+        DEMANDE_MARIAGE = "demande_mariage", "Demande en mariage"
         BAPTEME = "bapteme", "Baptême"
         BABY_SHOWER = "baby_shower", "Baby shower"
         ENTREPRISE = "entreprise", "Soirée d'entreprise"
@@ -60,6 +66,8 @@ class DemandeDecoration(models.Model):
         REFUSEE = "refusee", "Refusée"
 
     numero = models.CharField(max_length=20, unique=True, blank=True, editable=False)
+    genre = models.CharField(max_length=20, choices=Genre.choices, default=Genre.DECORATION)
+    destinataire = models.CharField("pour qui", max_length=120, blank=True)
     client = models.ForeignKey(
         "comptes.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
@@ -90,8 +98,8 @@ class DemandeDecoration(models.Model):
     modifie_le = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "demande de décoration"
-        verbose_name_plural = "demandes de décoration"
+        verbose_name = "demande sur mesure"
+        verbose_name_plural = "demandes sur mesure"
         ordering = ["-cree_le"]
 
     def __str__(self):
@@ -100,7 +108,8 @@ class DemandeDecoration(models.Model):
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         if not self.numero:
-            self.numero = f"DEC-{self.pk:05d}"
+            prefixe = "SUR" if self.genre == self.Genre.SURPRISE else "DEC"
+            self.numero = f"{prefixe}-{self.pk:05d}"
             super().save(update_fields=["numero"])
 
 

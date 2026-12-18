@@ -45,6 +45,9 @@ STORAGES = {
 # Render définit RENDER=true : la démo sert ses médias même sans la variable.
 SERVIR_MEDIAS = reglage("SERVIR_MEDIAS", reglage("RENDER", "False")).lower() in ("1", "true", "oui", "yes")
 
+# --- Adresse publique du site (liens des emails) : sur Render, l'adresse fournie par Render si URL_DU_SITE est absente.
+URL_DU_SITE = reglage("URL_DU_SITE", reglage("RENDER_EXTERNAL_URL", "")).rstrip("/") or URL_DU_SITE  # noqa: F405
+
 # --- Journaux : tout va dans la sortie du service (journalctl) ---
 LOGGING = {
     "version": 1,

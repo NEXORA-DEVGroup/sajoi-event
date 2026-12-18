@@ -9,7 +9,7 @@ from applications.noyau.contexte import pays_courant
 from applications.tarifs.selecteurs import TarifManquant
 
 from .calculs import calculer_prix_gateau
-from .forms import CompositionGateauForm, DemandeDecorationForm
+from .forms import CompositionGateauForm, DemandeDecorationForm, DemandeSurpriseForm
 from .models import DemandeDecoration
 from .services import creer_demande_decoration
 
@@ -71,6 +71,26 @@ def demande_decoration(request):
         request.session["derniere_demande_decoration"] = demande.numero
         return redirect("personnalisation:decoration_confirmation", numero=demande.numero)
     return render(request, "personnalisation/demande_decoration.html", {"form": form})
+
+
+def demande_surprise(request):
+    """Une surprise sur mesure : même parcours que la décoration (demande puis devis), avec ses propres questions."""
+    pays = pays_courant(request)
+    if pays is None:
+        return redirect("noyau:accueil")
+    form = DemandeSurpriseForm(request.POST or None, request.FILES or None, pays=pays)
+    if request.method == "POST" and form.is_valid():
+        demande = creer_demande_decoration(
+            form=form, pays=pays, client=request.user if request.user.is_authenticated else None,
+            genre=DemandeDecoration.Genre.SURPRISE,
+        )
+        request.session["derniere_demande_decoration"] = demande.numero
+        return redirect("personnalisation:decoration_confirmation", numero=demande.numero)
+    return render(request, "personnalisation/demande_decoration.html", {
+        "form": form, "surprise": True,
+        "titre_page": "Une surprise sur mesure",
+        "intro": "Racontez-nous l'occasion et la personne à surprendre : notre équipe imagine la surprise avec vous et vous répond avec un devis.",
+    })
 
 
 def confirmation_decoration(request, numero):

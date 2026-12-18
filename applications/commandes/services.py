@@ -83,7 +83,11 @@ def creer_commande(*, client, nom_client, pays_livraison, ville_livraison, adres
     else:
         frais_tarif = tarif_en_vigueur("livraison", zone)
         frais = frais_tarif.montant if frais_tarif else Decimal("0")
-    total = sum(l["montant"] for l in lignes_a_creer) + frais
+    sous_total = sum(l["montant"] for l in lignes_a_creer)
+    offre = zone.offre_livraison(sous_total)
+    if offre and offre["atteint"]:
+        frais = Decimal("0")  # livraison offerte à partir du seuil fixé pour la zone
+    total = sous_total + frais
 
     commande = Commande.objects.create(
         client=client, nom_client=nom_client, telephone=telephone, email=email,

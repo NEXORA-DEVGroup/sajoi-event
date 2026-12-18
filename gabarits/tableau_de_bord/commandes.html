@@ -3,12 +3,13 @@
 <h1>Commandes</h1>
 <p class="menu" style="margin-bottom:12px">
   <a href="{% url 'gestion:commandes' %}">Toutes</a>
+  <a href="?reception=probleme"{% if probleme %} style="background:var(--teinte);font-weight:700"{% endif %}>Problèmes de livraison</a>
   {% for code, nom in statuts %}<a href="?statut={{ code }}"{% if code == statut %} style="background:var(--teinte);font-weight:700"{% endif %}>{{ nom }}</a>{% endfor %}
 </p>
 {% if lignes %}
 <div class="table-defile">
 <table class="tableau">
-  <thead><tr><th>N°</th><th>Client</th><th>Statut</th><th>Total</th><th>Ville</th><th>Actions</th></tr></thead>
+  <thead><tr><th>N°</th><th>Client</th><th>Statut</th><th>Total</th><th>Ville</th><th>Livreur</th><th>Réception</th><th>Actions</th></tr></thead>
   <tbody>{% for ligne in lignes %}{% include "tableau_de_bord/_ligne_commande.html" %}{% endfor %}</tbody>
 </table>
 </div>

@@ -61,14 +61,14 @@ class GestionAbonnementsDecorationsTests(TestCase):
         self.client.force_login(self.proprietaire)
         page = self.client.get("/gestion/")
         self.assertContains(page, "Abonnements à activer")
-        self.assertContains(page, "Nouvelles demandes de décoration")
+        self.assertContains(page, "Nouvelles demandes sur mesure")
         self.client.force_login(self.patissier)
         page = self.client.get("/gestion/")
-        self.assertContains(page, "Nouvelles demandes de décoration")
+        self.assertContains(page, "Nouvelles demandes sur mesure")
         self.assertNotContains(page, "Abonnements à activer")
         self.client.force_login(self.livreur)
-        page = self.client.get("/gestion/")
-        self.assertNotContains(page, "Nouvelles demandes de décoration")
+        page = self.client.get("/gestion/", follow=True)
+        self.assertNotContains(page, "Nouvelles demandes sur mesure")
 
     # --- abonnements ---
     def test_liste_et_detail_des_abonnements(self):

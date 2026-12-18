@@ -121,3 +121,28 @@
 .diapo-points span.actif{background:#fff}
 @media (max-width:760px){.heros-diapo{grid-template-columns:1fr;padding:18px}.diaporama{max-width:320px;justify-self:center}}
 @media (prefers-reduced-motion:reduce){.diapo{transition:none}}
+
+/* Bouton WhatsApp */
+.whatsapp-flottant{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:#25D366;color:#073B1A;font:700 14px 'DM Sans',sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.whatsapp-flottant:hover,.whatsapp-flottant:focus-visible{background:#1EBE5A}
+.secondaire-bouton{background:#fff;color:#075E2E;border:1px solid #25D366}
+.secondaire-bouton:hover{background:#E9F9EF;color:#075E2E}
+@media (max-width:480px){.whatsapp-flottant span{display:none}.whatsapp-flottant{width:48px;height:48px;padding:0;justify-content:center}}
+
+.offre-livraison{background:#E9F9EF;border:1px solid #9bd3a8;border-radius:8px;padding:8px 12px;color:#073B1A}
+
+/* Pages de paiement */
+.etat-paiement{border:1px solid #cfc6ea;border-radius:10px;padding:14px 18px;margin:16px 0;background:#faf8ff}
+.etat-paiement h2{margin:0 0 6px;font-size:19px}
+.etat-paiement.reussi{background:#E9F9EF;border-color:#9bd3a8}
+.etat-paiement.echoue{background:#fdecef;border-color:#e7a3b3}
+.etapes li span{display:block}
+
+/* Livraisons (page du livreur) et réception */
+.carte-livraison{border:1px solid #cfc6ea;border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff}
+.carte-livraison header{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.a-encaisser{background:#FFF3C4;border-radius:8px;padding:8px 12px}
+.bouton.gros{width:100%;min-height:52px;font-size:17px}
+.pastille{display:inline-block;padding:2px 8px;border-radius:999px;background:#eee;font-size:13px}
+.pastille.ok{background:#E9F9EF;color:#073B1A}.pastille.alerte{background:#fdecef;color:#9B1239;font-weight:700}
+.invisible{position:absolute;left:-9999px}

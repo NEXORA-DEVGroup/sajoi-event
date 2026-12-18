@@ -15,6 +15,11 @@ class Commande(models.Model):
         MOBILE_MONEY = "mobile_money", "Mobile Money"
         LIVRAISON = "livraison", "Paiement à la livraison"
 
+    class Reception(models.TextChoices):
+        CONFIRMEE = "confirmee", "Réception confirmée par le client"
+        PROBLEME = "probleme", "Problème signalé par le client"
+        PROBLEME_TRAITE = "probleme_traite", "Problème traité"
+
     # Les 4 étapes vues par le client, dans l'ordre
     ETAPES = ["recue", "en_preparation", "en_livraison", "livree"]
 
@@ -45,6 +50,16 @@ class Commande(models.Model):
     frais_livraison = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     note = models.TextField(blank=True)
+
+    # Livraison : le livreur choisi quand la commande part, puis la réponse du client une fois livrée
+    livreur = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="livraisons", limit_choices_to={"role": "livreur"},
+    )
+    reception = models.CharField("réception", max_length=20, choices=Reception.choices, blank=True)
+    reception_le = models.DateTimeField(null=True, blank=True)
+    probleme_message = models.TextField("problème signalé", blank=True)
+
     cree_le = models.DateTimeField(auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
 

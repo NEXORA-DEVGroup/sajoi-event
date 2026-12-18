@@ -4,6 +4,8 @@ from django.dispatch import receiver
 
 from applications.commandes.models import HistoriqueStatut
 
+from applications.commandes.reception import envoyer_demande_confirmation
+
 from .services import notifier_commande
 
 
@@ -13,3 +15,5 @@ def notifier_changement_de_statut(sender, instance, created, **kwargs):
     if created:
         commande, statut = instance.commande, instance.statut
         transaction.on_commit(lambda: notifier_commande(commande, statut))
+        if statut == "livree":
+            transaction.on_commit(lambda: envoyer_demande_confirmation(commande))

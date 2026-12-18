@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from django import template
 
 from applications.catalogue.models import Categorie
@@ -28,3 +30,15 @@ def contexte_site(context):
 @register.filter
 def symbole(devise):
     return SYMBOLES.get(devise, devise)
+
+
+@register.simple_tag(takes_context=True)
+def lien_whatsapp(context, message="", page=False):
+    """Lien wa.me vers le numéro WhatsApp du site, avec un message prérempli (et l'adresse de la page si page=True)."""
+    chiffres = ParametresSite.charger().whatsapp_chiffres
+    if not chiffres:
+        return ""
+    texte = message
+    if page:
+        texte = f"{texte}\n{context['request'].build_absolute_uri()}".strip()
+    return f"https://wa.me/{chiffres}" + (f"?text={quote(texte)}" if texte else "")
